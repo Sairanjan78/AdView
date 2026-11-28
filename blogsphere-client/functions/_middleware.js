@@ -35,7 +35,7 @@ const KNOWN_ROUTES = new Set([
 const KNOWN_PATTERNS = [/^\/article\/[^/]+$/, /^\/categories\/[^/]+$/, /^\/writer\/[^/]+$/, /^\/reset-password\/[^/]+$/];
 const isKnownRoute = path => KNOWN_ROUTES.has(path) || KNOWN_PATTERNS.some(re => re.test(path));
 
-const FRESH_SECONDS = 3600;            // use a cached API response without asking the API again
+const FRESH_SECONDS = 120;             // revalidate cached API responses often so edits appear quickly
 const KEEP_SECONDS = 7 * 24 * 3600;    // keep the last good copy this long for when the API is asleep
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
