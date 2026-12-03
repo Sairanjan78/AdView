@@ -27,6 +27,28 @@
 
     <title>BlogSphere Mag: Practical Guides on Tech, Careers and Travel</title>
 
+        <!-- Keep GA4 to real readers: skip automated browsers (navigator.webdriver), signed-in
+             writers/admins, and the writer/sign-in pages. Re-checked on every SPA route change,
+             before GA's own history listener sends the page_view. -->
+        <script>
+          (function () {
+            var KEY = 'ga-disable-G-JS6QMPCF0B';
+            var PRIVATE = /^\/(write|login|register|settings|forgot-password|reset-password)(\/|$)/;
+            function signedIn() {
+              try { return !!(localStorage.getItem('token') || sessionStorage.getItem('token')); } catch (e) { return false; }
+            }
+            function check() {
+              window[KEY] = !!navigator.webdriver || signedIn() || PRIVATE.test(location.pathname);
+            }
+            check();
+            ['pushState', 'replaceState'].forEach(function (m) {
+              var orig = history[m];
+              history[m] = function () { var r = orig.apply(this, arguments); check(); return r; };
+            });
+            window.addEventListener('popstate', check);
+          })();
+        </script>
+
         <!-- Google Analytics 4 (GA4) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-JS6QMPCF0B"></script>
         <script>
