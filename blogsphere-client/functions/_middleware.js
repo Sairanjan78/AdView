@@ -54,6 +54,12 @@ const safeHtml = (html = '') => String(html)
   .replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1>/gi, '')
   .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
   .replace(/javascript:/gi, '');
+// Share/structured-data image: full-size Wikimedia originals (often several MB) become a 1280px thumbnail
+const shareImage = (src) => {
+  if (typeof src !== 'string' || !src) return src;
+  const m = src.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([a-f0-9])\/([a-f0-9]{2})\/([^/?#]+\.(?:jpe?g|png))$/i);
+  return m ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${m[1]}/${m[2]}/${m[3]}/1280px-${m[3]}` : src;
+};
 const wordCount = (html = '') => String(html).replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
 const profileLinks = (author = {}) => {
   const links = Object.values(author.socialLinks || {}).filter(u => /^https?:\/\//i.test(u || ''));
@@ -235,7 +241,7 @@ const renderArticle = async (html, slug, ctx) => {
     title: buildTitle(a.seoTitle || a.title),
     description,
     url: pageUrl,
-    image: a.coverImage,
+    image: shareImage(a.coverImage),
     type: 'article',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -244,7 +250,7 @@ const renderArticle = async (html, slug, ctx) => {
           '@type': 'BlogPosting',
           headline: a.title,
           description,
-          image: a.coverImage ? [a.coverImage] : undefined,
+          image: a.coverImage ? [shareImage(a.coverImage)] : undefined,
           datePublished: published,
           dateModified: a.updatedAt || published,
           author: author.name ? {
