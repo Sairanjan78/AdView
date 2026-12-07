@@ -4,6 +4,7 @@ const { ARTICLE_STATUS } = require('../constants/articles');
 const { ROLES } = require('../constants/roles');
 const { sendSuccess, sendError } = require('../utils/response');
 const { escapeRegex, parseLimit } = require('../utils/query');
+const { pingIndexNow, articlePaths } = require('../utils/indexNow');
 
 const sanitizeHtml = require('sanitize-html');
 const jwt = require('jsonwebtoken');
@@ -256,6 +257,7 @@ exports.createArticle = async (req, res) => {
     });
 
     const populatedArticle = await article.populate('author', AUTHOR_FIELDS);
+    if (article.status === ARTICLE_STATUS.PUBLISHED) pingIndexNow(articlePaths(article, article.category));
 
     return sendSuccess(res, 201, 'Article created successfully', { article: populatedArticle });
   } catch (err) {
@@ -289,9 +291,11 @@ exports.updateArticle = async (req, res) => {
     if (coverImage) article.coverImage = coverImage;
     if (category) article.category = category;
     if (tags) article.tags = Array.isArray(tags) ? tags.map(t => t.trim().toLowerCase()) : article.tags;
+    const wasPublished = article.status === ARTICLE_STATUS.PUBLISHED;
     if (status) article.status = status;
 
     await article.save();
+    if (wasPublished || article.status === ARTICLE_STATUS.PUBLISHED) pingIndexNow(articlePaths(article, article.category));
     const updated = await article.populate('author', AUTHOR_FIELDS);
 
     return sendSuccess(res, 200, 'Article updated successfully', { article: updated });
@@ -316,7 +320,9 @@ exports.deleteArticle = async (req, res) => {
       return sendError(res, 403, 'You are not authorized to delete this article');
     }
 
+    const wasPublished = article.status === ARTICLE_STATUS.PUBLISHED;
     await article.deleteOne();
+    if (wasPublished) pingIndexNow(articlePaths(article, article.category));
     return sendSuccess(res, 200, 'Article deleted successfully');
   } catch (err) {
     return sendError(res, 500, err.message);
