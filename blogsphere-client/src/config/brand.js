@@ -24,7 +24,7 @@ const brand = {
   social: {
     twitter: process.env.REACT_APP_SOCIAL_TWITTER || '',
     instagram: process.env.REACT_APP_SOCIAL_INSTAGRAM || '',
-    linkedin: process.env.REACT_APP_SOCIAL_LINKEDIN || 'https://www.linkedin.com/in/sairanjan-biswal/',
+    linkedin: process.env.REACT_APP_SOCIAL_LINKEDIN || 'https://www.linkedin.com/company/blogspheremag/',
   },
   // Founder: used for schema.org author sameAs when the profile has no social links yet
   founder: {

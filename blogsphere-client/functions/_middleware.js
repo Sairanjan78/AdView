@@ -21,6 +21,8 @@ const PROXIED = { '/sitemap.xml': 'application/xml; charset=utf-8', '/llms.txt':
 
 const SITE_NAME = 'BlogSphere Mag';
 // Other ways people type the brand; Google uses WebSite.alternateName for site-name matching
+// Brand's own profiles (Organization.sameAs)
+const ORG_SAME_AS = ['https://www.linkedin.com/company/blogspheremag/'];
 const SITE_ALT_NAMES = ['Blog Sphere Mag', 'BlogSphereMag', 'blogspheremag.com'];
 // Keep in sync with src/config/brand.js (homeTitle, homeDescription, founder)
 const HOME_TITLE = 'BlogSphere Mag: Practical Guides on Tech, Careers and Travel';
@@ -207,7 +209,7 @@ const renderHome = async (html, ctx) => {
           url: `${SITE}/`,
           logo: `${SITE}/logo512.png`,
           founder: { '@type': 'Person', name: 'Sairanjan Biswal', url: `${SITE}/writer/${FOUNDER.username}`, sameAs: FOUNDER.sameAs },
-          sameAs: FOUNDER.sameAs,
+          sameAs: ORG_SAME_AS,
         },
       ],
     },
