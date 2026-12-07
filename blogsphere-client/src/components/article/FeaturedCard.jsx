@@ -14,6 +14,7 @@ import './FeaturedCard.css';
 const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2' }) => {
   const { slug, title, excerpt, cover, category, author, publishedAt, readTime } = article;
   const Heading = headingLevel;
+  const imageWidth = size === 'lg' ? 1280 : 960;
 
   return (
     <article className={`featured-card featured-card--${size}`}>
@@ -21,8 +22,8 @@ const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2' }) => {
         {/* The lead card is the homepage LCP element: load it first */}
         <CoverImage
           src={cover}
-          width={1600}
-          height={900}
+          width={imageWidth}
+          height={Math.round(imageWidth * 9 / 16)}
           decoding="async"
           {...(size === 'lg'
             ? { loading: 'eager', fetchPriority: 'high' }
