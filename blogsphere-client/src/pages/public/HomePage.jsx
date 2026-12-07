@@ -60,7 +60,7 @@ const HomePage = () => {
         jsonLd={{
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'WebSite', '@id': `${brand.url}/#website`, name: brand.name, url: `${brand.url}/`, inLanguage: 'en-US', publisher: { '@id': `${brand.url}/#organization` } },
+            { '@type': 'WebSite', '@id': `${brand.url}/#website`, name: brand.name, alternateName: ['Blog Sphere Mag', 'BlogSphereMag', 'blogspheremag.com'], url: `${brand.url}/`, inLanguage: 'en-US', publisher: { '@id': `${brand.url}/#organization` } },
             {
               '@type': 'Organization',
               '@id': `${brand.url}/#organization`,

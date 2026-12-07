@@ -20,6 +20,8 @@ const STATIC = /^\/static\/|\.(js|css|png|svg|ico|json|txt|xml|jpg|jpeg|gif|webp
 const PROXIED = { '/sitemap.xml': 'application/xml; charset=utf-8', '/llms.txt': 'text/plain; charset=utf-8' };
 
 const SITE_NAME = 'BlogSphere Mag';
+// Other ways people type the brand; Google uses WebSite.alternateName for site-name matching
+const SITE_ALT_NAMES = ['Blog Sphere Mag', 'BlogSphereMag', 'blogspheremag.com'];
 // Keep in sync with src/config/brand.js (homeTitle, homeDescription, founder)
 const HOME_TITLE = 'BlogSphere Mag: Practical Guides on Tech, Careers and Travel';
 const HOME_DESCRIPTION = 'Practical, sourced guides on technology, careers and jobs, education, travel and world affairs, written by named authors and updated when facts change.';
@@ -197,7 +199,7 @@ const renderHome = async (html, ctx) => {
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'WebSite', '@id': `${SITE}/#website`, name: SITE_NAME, url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${SITE}/#organization` } },
+        { '@type': 'WebSite', '@id': `${SITE}/#website`, name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: `${SITE}/`, inLanguage: 'en-US', publisher: { '@id': `${SITE}/#organization` } },
         {
           '@type': 'Organization',
           '@id': `${SITE}/#organization`,
