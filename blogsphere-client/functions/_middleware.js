@@ -416,6 +416,23 @@ export async function onRequest(context) {
   }
 
   const dynamic = path === '/' || /^\/(article|categories|writer)\/[^/]+$/.test(path);
+
+  // Other app pages (/categories, /explore, /trending, /latest) are served from the bare
+  // index.html shell, whose canonical points at the homepage. Point it at the page itself so
+  // Google doesn't treat them as duplicates of "/" ("Alternate page with proper canonical tag").
+  if (!dynamic && wantsHtml) {
+    const response = await next();
+    if (!(response.headers.get('content-type') || '').includes('text/html') || response.status >= 400) return response;
+    const html = await response.text();
+    const fixed = html.replace(
+      /<link rel="canonical" href="https:\/\/blogspheremag\.com\/"\s*\/?>/i,
+      `<link rel="canonical" href="${SITE}${path}" />`
+    );
+    const h = new Headers(response.headers);
+    h.delete('content-length');
+    return new Response(fixed, { status: response.status, headers: h });
+  }
+
   if (!dynamic || !isBot || !wantsHtml) return next();
 
   const response = await next();
