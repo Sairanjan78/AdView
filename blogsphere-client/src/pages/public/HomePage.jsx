@@ -155,8 +155,8 @@ const HomePage = () => {
                   </div>
                 ) : (
                   <div className="picks-grid stagger-children">
-                    {picks.map(article => (
-                      <FeaturedCard key={article.id} article={article} size="sm" headingLevel="h3" />
+                    {picks.map((article, index) => (
+                      <FeaturedCard key={article.id} article={article} size="sm" headingLevel="h3" priority={index === 0} />
                     ))}
                   </div>
                 )}

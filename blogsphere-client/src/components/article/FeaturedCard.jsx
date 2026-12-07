@@ -11,7 +11,7 @@ import './FeaturedCard.css';
  * Large featured story: cover image with the headline set over a dark scrim.
  * size 'lg' for the lead story, 'sm' for secondary picks.
  */
-const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2' }) => {
+const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2', priority = false }) => {
   const { slug, title, excerpt, cover, category, author, publishedAt, readTime } = article;
   const Heading = headingLevel;
   const imageWidth = size === 'lg' ? 1280 : 960;
@@ -25,7 +25,7 @@ const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2' }) => {
           width={imageWidth}
           height={Math.round(imageWidth * 9 / 16)}
           decoding="async"
-          {...(size === 'lg'
+          {...(size === 'lg' || priority
             ? { loading: 'eager', fetchPriority: 'high' }
             : { loading: 'lazy' })}
         />
