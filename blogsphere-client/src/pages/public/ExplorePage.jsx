@@ -18,7 +18,7 @@ const ExplorePage = () => {
   // Also mounted at /categories/:slug - preselect that category
   const { slug } = useParams();
   const [activeCategory, setActiveCategory] = useState(slug || 'all');
-  const { categories: CATEGORIES } = useCategories();
+  const { categories: CATEGORIES, menu } = useCategories();
   const { isWriter } = useAuth();
 
   useEffect(() => { setActiveCategory(slug || 'all'); }, [slug]);
@@ -67,7 +67,8 @@ const ExplorePage = () => {
             >
               All
             </button>
-            {CATEGORIES.map(cat => (
+            {/* Menu shows categories with 3+ posts; the active one stays visible so /categories/:slug still works */}
+            {CATEGORIES.filter(cat => menu.some(m => m.slug === cat.slug) || cat.slug === activeCategory).map(cat => (
               <button
                 key={cat.id}
                 role="tab"
