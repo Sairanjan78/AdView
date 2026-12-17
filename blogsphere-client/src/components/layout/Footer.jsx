@@ -22,6 +22,7 @@ const FOOTER_LINKS = {
   ],
   Company: [
     { label: 'About',            to: '/about' },
+    { label: 'About the author', to: '/about#author' },
     { label: 'Contact',          to: '/contact' },
     { label: 'Privacy policy',   to: '/privacy-policy' },
     { label: 'Terms of service', to: '/terms' },

@@ -6,12 +6,12 @@ const brand = {
   name: 'BlogSphere Mag',
   tagline: 'Where Ideas Find Their World',
   description:
-    'A global multi-niche publishing platform connecting writers and readers across every topic under the sun.',
+    'Sourced guides to Odisha and Indian food, culture and festivals, and the traditional herbal plants of India.',
   // Home page <title> and meta description (also used by functions/_middleware.js and public/index.html).
   // No em or en dashes in user-facing text.
-  homeTitle: 'BlogSphere Mag: Practical Guides on Tech, Careers and Travel',
+  homeTitle: 'BlogSphere Mag: Odisha and Indian Food, Culture and Herbs',
   homeDescription:
-    'Practical, sourced guides on technology, careers and jobs, education, travel and world affairs, written by named authors and updated when facts change.',
+    'Sourced guides to Odisha and Indian food, festivals, arts and culture, and traditional herbal plants, written by a named author and updated when facts change.',
   // Public address of the site on your own domain (set REACT_APP_SITE_URL before building).
   // Used for canonical links and Open Graph URLs; falls back to the current origin.
   url: (process.env.REACT_APP_SITE_URL ||
@@ -29,6 +29,9 @@ const brand = {
   // Founder: used for schema.org author sameAs when the profile has no social links yet
   founder: {
     username: 'sairanjan',
+    name: 'Sairanjan Biswal',
+    // Shown on /about, the writer profile and article author cards (overrides the shorter profile bio)
+    bio: 'Sairanjan Biswal is from Balasore, Odisha. He completed his MCA at NIIS Institute of Business Administration, Bhubaneswar, in 2026, and writes about Odisha and Indian food, culture and festivals, and traditional Indian herbal plants.',
     sameAs: ['https://www.linkedin.com/in/sairanjan-biswal/'],
   },
   // Revenue sharing, configurable by admin in Phase 7
