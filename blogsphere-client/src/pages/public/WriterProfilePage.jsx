@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import ArticleCard from '../../components/article/ArticleCard';
 import brand from '../../config/brand';
+import { authorBio } from '../../utils/authorBio';
 import Seo from '../../components/seo/Seo';
 import { writerApi } from '../../services/api';
 import { normalizeArticle, normalizeWriter } from '../../utils/normalizeArticle';
@@ -68,7 +69,7 @@ const WriterProfilePage = () => {
     <>
       <Seo
         title={`${author.name}, Writer`}
-        description={author.bio || `Read articles by ${author.name} on ${brand.name}.`}
+        description={authorBio(author) || `Read articles by ${author.name} on ${brand.name}.`}
         path={`/writer/${author.username}`}
         image={author.avatar || undefined}
         type="profile"
@@ -79,7 +80,7 @@ const WriterProfilePage = () => {
             '@type': 'Person',
             name: author.name,
             alternateName: author.username,
-            description: author.bio || undefined,
+            description: authorBio(author) || undefined,
             image: author.avatar || undefined,
           },
         }}
@@ -98,7 +99,7 @@ const WriterProfilePage = () => {
               )}
             </h1>
             <p className="writer-profile__username">@{author.username}</p>
-            {author.bio && <p className="writer-profile__bio">{author.bio}</p>}
+            {authorBio(author) && <p className="writer-profile__bio">{authorBio(author)}</p>}
 
             <dl className="writer-profile__stats">
               <div>

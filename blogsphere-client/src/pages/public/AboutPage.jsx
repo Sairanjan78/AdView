@@ -10,7 +10,7 @@ const PILLARS = [
   {
     icon: <LuGlobe size={24} />,
     title: 'Global by Design',
-    desc: `Readers and writers from every country, writing in every niche. ${brand.name} is built to grow with every new voice.`,
+    desc: `Written from Odisha for readers in India and abroad, with notes for readers in the US, UK and elsewhere where rules or prices differ.`,
   },
   {
     icon: <LuShield size={24} />,
@@ -33,6 +33,13 @@ const AboutPage = () => (
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
         url: `${brand.url}/about`,
+        about: {
+          '@type': 'Person',
+          name: brand.founder.name,
+          description: brand.founder.bio,
+          url: `${brand.url}/writer/${brand.founder.username}`,
+          sameAs: brand.founder.sameAs,
+        },
         mainEntity: {
           '@type': 'Organization',
           name: brand.name,
@@ -57,6 +64,18 @@ const AboutPage = () => (
       </section>
 
       <div className="container">
+        {/* What we cover */}
+        <section className="about-section" id="topics">
+          <h2 className="about-section__title">What We Cover</h2>
+          <p className="about-body-text">
+            {brand.name} focuses on Odisha and India: regional food and recipes such as pakhala bhata, festivals,
+            arts and culture, and the traditional herbal plants found in Indian homes and gardens. Browse{' '}
+            <Link to="/categories/food" className="auth-link">Food</Link>,{' '}
+            <Link to="/categories/arts" className="auth-link">Arts &amp; Culture</Link> and{' '}
+            <Link to="/categories/health" className="auth-link">Health (herbal plants)</Link>.
+          </p>
+        </section>
+
         {/* Mission */}
         <section className="about-section">
           <h2 className="about-section__title">Our Mission</h2>
@@ -107,21 +126,24 @@ const AboutPage = () => (
           </div>
         </section>
 
-        {/* Founder */}
-        <section className="about-section" id="founder">
-          <h2 className="about-section__title">Who Runs {brand.name}</h2>
+        {/* Author */}
+        <section className="about-section" id="author">
+          <span id="founder" aria-hidden="true" />
+          <h2 className="about-section__title">About the Author</h2>
           <p className="about-body-text">
-            {brand.name} was started in 2026 by <strong>Sairanjan Biswal</strong>, a software engineer from
-            Odisha, India. He completed his Master of Computer Applications at NIIS Institute of Business
-            Administration, Bhubaneswar, in 2026 and works as a Software Engineer Intern at Infosys.
+            {brand.name} is written and edited by <strong>Sairanjan Biswal</strong>, who is from Balasore,
+            Odisha. He completed his Master of Computer Applications (MCA) at NIIS Institute of Business
+            Administration, Bhubaneswar, in 2026, and built this site himself.
           </p>
           <p className="about-body-text">
-            He designed and built this platform himself, from the React front end to the Node.js and MongoDB
-            back end, and edits what gets published here. His own writing focuses on software tools, careers in
-            tech and practical guides for students and early-career developers.
+            He writes about Odisha and Indian food, culture and festivals, and about traditional Indian herbal
+            plants: what they are, how they have been used, and what published research does and does not say.
+            Articles cite their sources, give prices in rupees (₹), and are updated when facts change. Health
+            articles describe traditional uses only and are not medical advice.
           </p>
           <p className="about-body-text">
-            You can reach him at <a href={`mailto:${brand.email}`} className="auth-link">{brand.email}</a>, on{' '}
+            Read his articles on his <Link to={`/writer/${brand.founder.username}`} className="auth-link">writer profile</Link>,
+            or reach him at <a href={`mailto:${brand.email}`} className="auth-link">{brand.email}</a>, on{' '}
             <a href="https://www.linkedin.com/in/sairanjan-biswal/" target="_blank" rel="noopener noreferrer" className="auth-link">LinkedIn</a>{' '}
             or on <a href="https://github.com/Sairanjan78" target="_blank" rel="noopener noreferrer" className="auth-link">GitHub</a>.
           </p>

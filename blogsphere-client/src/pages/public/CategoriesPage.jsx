@@ -8,7 +8,7 @@ import useCategories from '../../hooks/useCategories';
 import './CategoriesPage.css';
 
 const CategoriesPage = () => {
-  const { categories } = useCategories();
+  const { menu: categories } = useCategories();
 
   return (
     <>

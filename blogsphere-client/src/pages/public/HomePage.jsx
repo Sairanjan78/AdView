@@ -27,7 +27,7 @@ const toArticles = res => (res?.data?.articles || []).map(normalizeArticle);
 
 const HomePage = () => {
   const { isWriter } = useAuth();
-  const { categories } = useCategories();
+  const { menu: categories } = useCategories();
   const { data: featured, loading: featuredLoading } =
     useApi(() => articleApi.getFeatured({ limit: 3 }).then(toArticles));
   const { data: trending, loading: trendingLoading } =
