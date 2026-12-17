@@ -9,6 +9,8 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import CategoryIcon from '../../components/ui/CategoryIcon';
 import CoverImage from '../../components/ui/CoverImage';
+import HealthDisclaimer from '../../components/article/HealthDisclaimer';
+import { authorBio, isFounder } from '../../utils/authorBio';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
 import AdSlot from '../../components/ads/AdSlot';
@@ -298,6 +300,7 @@ const ArticleDetailPage = () => {
               </ol>
             </nav>
           )}
+          {category?.slug === 'health' && <HealthDisclaimer />}
           {isAdsEnabled() && AD_SLOTS.articleTop ? (
             <>
               <div className="article-body" dangerouslySetInnerHTML={{ __html: introHtml }} />
@@ -331,8 +334,9 @@ const ArticleDetailPage = () => {
             <div className="article-detail__author-card-body">
               <span className="article-detail__author-card-label">Written by</span>
               <Link to={`/writer/${author.username}`} className="article-detail__author-card-name">{author.name}</Link>
-              {author.bio && <p className="article-detail__author-card-bio">{author.bio}</p>}
+              {authorBio(author) && <p className="article-detail__author-card-bio">{authorBio(author)}</p>}
               <Button to={`/writer/${author.username}`} variant="outline" size="sm">More from {author.name.split(' ')[0]}</Button>
+              {isFounder(author) && <Link to="/about#author" className="article-detail__author-card-about">About the author</Link>}
             </div>
           </aside>
 

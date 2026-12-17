@@ -1,0 +1,14 @@
+.health-disclaimer {
+  display: flex;
+  gap: var(--space-3, 12px);
+  align-items: flex-start;
+  margin: var(--space-6, 24px) 0;
+  padding: var(--space-4, 16px);
+  border: 1px solid #f5c2c7;
+  border-left: 4px solid #be185d;
+  border-radius: 8px;
+  background: #fff5f7;
+  color: #3f1d2b;
+}
+.health-disclaimer__icon { flex-shrink: 0; margin-top: 2px; color: #be185d; }
+.health-disclaimer__text { margin: 0; font-size: 0.95rem; line-height: 1.55; }
