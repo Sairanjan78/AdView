@@ -68,7 +68,7 @@ const ProfileSettingsPage = () => {
         {field('linkedin', 'LinkedIn', { type: 'url' })}
         {field('github', 'GitHub', { type: 'url' })}
         {field('twitter', 'X / Twitter', { type: 'url' })}
-        {err && <p role="alert" style={{ color: 'crimson' }}>{err}</p>}
+        {err && <p role="alert" style={{ color: 'var(--color-danger)' }}>{err}</p>}
         {msg && <p role="status">{msg} <Link to={`/writer/${form.username}`}>View your page</Link></p>}
         <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save profile'}</Button>
       </form></div></div>

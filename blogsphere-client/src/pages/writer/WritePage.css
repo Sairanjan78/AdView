@@ -148,7 +148,7 @@
 }
 .block-tool:hover:not(:disabled) { background: var(--surface-3, rgba(0,0,0,0.06)); color: var(--text-primary); }
 .block-tool:disabled { opacity: 0.35; cursor: default; }
-.block-tool--danger:hover { color: #b3261e; }
+.block-tool--danger:hover { color: var(--color-danger); }
 .block-card__body { padding: var(--space-3); }
 .block-grid { display: flex; flex-direction: column; gap: var(--space-2); }
 

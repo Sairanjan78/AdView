@@ -107,7 +107,8 @@ p { text-wrap: pretty; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* A nonzero duration also animates font reflow when a reader changes text size. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -364,4 +365,14 @@ a.tag:hover     { border-color: var(--accent); color: var(--accent-strong); }
 @media (pointer: coarse) {
   .tag { min-height: 36px; padding-inline: 0.9rem; }
   .section-link { min-height: var(--tap-target); }
+}
+
+/* Lighten the category colours provided by the API on dark surfaces. */
+:root[data-theme="dark"] :is(.kicker, .category-card, .explore-filter-tab:not(.explore-filter-tab--active), .category-pill) .category-icon {
+  color: color-mix(in srgb, var(--cat-color, var(--accent)) 45%, white);
+}
+:root[data-theme="dark"] .write-select {
+  appearance: auto;
+  background-image: none;
+  padding-right: .75rem;
 }

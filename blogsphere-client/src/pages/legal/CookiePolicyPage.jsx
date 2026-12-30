@@ -6,6 +6,7 @@ import brand from '../../config/brand';
 const CookiePolicyPage = () => (
   <LegalPage
     title="Cookie Policy"
+    lastUpdated="December 30, 2026"
     intro={`Which cookies ${brand.name} uses and how to control them.`}
     description="Which cookies and browser storage BlogSphere Mag uses to keep you signed in and to serve Google AdSense ads, and how to control or clear them."
     sections={[
@@ -17,6 +18,16 @@ const CookiePolicyPage = () => (
             <li><strong>token</strong> (cookie) and <strong>token</strong> (browser local or session storage): keep you signed in. Set only when you sign in; removed when you sign out or after it expires. With "Remember me" ticked it lasts 30 days; otherwise it is kept only until you close your browser (at most 1 day).</li>
             <li>If you choose <strong>Continue with Google</strong>, Google's sign-in service (accounts.google.com) may set its own cookies to run the sign-in, as described in Google's privacy policy.</li>
           </ul>
+        ),
+      },
+      {
+        id: 'reading',
+        title: 'Reading preferences',
+        body: (
+          <p>
+            When you choose a theme, article font or text size, this browser saves your choices in
+            local storage under <strong>bsm-reading</strong>. Use Reset in the Aa menu to remove them.
+          </p>
         ),
       },
       {

@@ -12,3 +12,12 @@
 }
 .health-disclaimer__icon { flex-shrink: 0; margin-top: 2px; color: #be185d; }
 .health-disclaimer__text { margin: 0; font-size: 0.95rem; line-height: 1.55; }
+
+:root[data-theme="dark"] .health-disclaimer {
+  background: #34252c;
+  color: #f4dce5;
+  border-color: #63414e;
+  border-left-color: #ff9fbe;
+}
+:root[data-theme="dark"] .health-disclaimer__icon { color: #ff9fbe; }
+:root[data-theme="reading"] .health-disclaimer { background: #f9e4d7; }

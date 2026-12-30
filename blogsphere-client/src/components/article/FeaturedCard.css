@@ -6,7 +6,7 @@
   justify-content: flex-end;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  background: var(--ink);
+  background: var(--deep-surface);
   color: #FFFFFF;
   isolation: isolate;
   box-shadow: var(--shadow-sm);
@@ -121,7 +121,7 @@
   padding: 0.55rem 1rem;
   border-radius: var(--radius-full);
   background: #FFFFFF;
-  color: var(--ink);
+  color: var(--deep-surface);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
   white-space: nowrap;

@@ -15,7 +15,7 @@
   font-size: var(--text-5xl);
   font-weight: 500;
   line-height: 0.9;
-  color: var(--border-strong);
+  color: var(--text-muted);
 }
 .trending-page__item:nth-child(-n+3) .trending-page__rank { color: var(--accent); }
 

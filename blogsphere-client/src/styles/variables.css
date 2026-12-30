@@ -180,3 +180,86 @@
 @media (max-height: 480px) and (orientation: landscape) {
   :root { --navbar-height: 56px; }
 }
+
+/* Reading preferences leave the UI scale, illustrations and photographs intact. */
+:root {
+  color-scheme: light;
+  --nav-surface: rgba(250, 248, 245, .88);
+  --article-ink: #2a2823;
+  --reading-scale: 1;
+  --article-font: var(--font-reading);
+  --article-size: clamp(1.0625rem, .35vw + 1rem, 1.1875rem);
+  --forest: #194b38;
+  --forest-hover: #113526;
+  --photo-base: #e0e6d7;
+  --deep-surface: #1a1916;
+}
+
+:root[data-reading-font="sans"] { --article-font: var(--font-sans); }
+
+:root[data-theme="reading"] {
+  --ink: #342514;
+  --ink-soft: #513d26;
+  --paper: #f6ecd6;
+  --surface: #fff7e6;
+  --surface-sunken: #eddfc2;
+  --surface-2: var(--surface-sunken);
+  --surface-3: #e8d8b8;
+  --bg-card-hover: #fff9ed;
+  --nav-surface: rgba(246, 236, 214, .93);
+  --bg-overlay: rgba(246, 236, 214, .98);
+  --text-secondary: #604b32;
+  --text-muted: #6d573a;
+  --text-disabled: #9d886b;
+  --accent: #8b3d1d;
+  --accent-strong: #753012;
+  --accent-soft: #f5dec4;
+  --border: #ddcaab;
+  --border-subtle: #e5d7bd;
+  --border-strong: #c8b491;
+  --forest: #39502e;
+  --forest-hover: #263a21;
+  --photo-base: #e5dcc1;
+  --article-ink: #3c2e1b;
+  --article-size: clamp(1.125rem, .45vw + 1rem, 1.3125rem);
+  --leading-article: 1.9;
+  --deep-surface: #392c1c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f4f1e8;
+  --ink-soft: #dddcd3;
+  --paper: #141b1a;
+  --surface: #1e2826;
+  --surface-sunken: #263330;
+  --surface-2: var(--surface-sunken);
+  --surface-3: #30403c;
+  --bg-card-hover: #25322f;
+  --nav-surface: rgba(20, 27, 26, .94);
+  --bg-overlay: rgba(20, 27, 26, .98);
+  --text-secondary: #c6d1cb;
+  --text-muted: #adbbb6;
+  --text-inverse: #141b1a;
+  --text-disabled: #87948e;
+  --accent: #ffac86;
+  --accent-strong: #ffc6a6;
+  --accent-soft: #443029;
+  --accent-ring: rgba(255, 172, 134, .36);
+  --border: #384842;
+  --border-subtle: #303e39;
+  --border-strong: #536861;
+  --forest: #a0d8b7;
+  --forest-hover: #b6e8cb;
+  --photo-base: #243630;
+  --deep-surface: #0e1413;
+  --article-ink: #e0e5de;
+  --color-success: #95dfb7;
+  --success-soft: #183b2d;
+  --color-warning: #ffca86;
+  --color-danger: #ffada8;
+  --danger-soft: #472926;
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, .24);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, .32);
+  --shadow-xl: 0 18px 48px rgba(0, 0, 0, .5);
+}

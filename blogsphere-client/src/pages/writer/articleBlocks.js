@@ -100,14 +100,17 @@ const safeUrl = (u) => {
 const LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
 const inline = (s) => {
   const links = [];
-  const withTokens = String(s == null ? '' : s).replace(LINK_RE, (m, text, url) => {
+  // Strip user-supplied delimiters before inserting temporary link markers.
+  const marker = String.fromCharCode(0);
+  const linkToken = new RegExp(`${marker}L(\\d+)${marker}`, 'g');
+  const withTokens = String(s == null ? '' : s).split(marker).join('').replace(LINK_RE, (m, text, url) => {
     links.push({ text, url });
     return `\u0000L${links.length - 1}\u0000`;
   });
   return esc(withTokens)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\u0000L(\d+)\u0000/g, (m, i) => {
+    .replace(linkToken, (m, i) => {
       const { text, url } = links[Number(i)];
       const safe = safeUrl(url);
       const label = esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');

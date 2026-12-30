@@ -21,10 +21,10 @@ test('sets title, description, canonical and Open Graph tags', async () => {
   await waitFor(() => expect(document.title).toBe('Hello World | BlogSphere Mag'));
   expect(meta('meta[name="description"]')).toBe('A short description');
   const canonical = document.head.querySelector('link[rel="canonical"]').getAttribute('href');
-  expect(canonical).toBe(`${window.location.origin}/article/hello-world`);
+  expect(canonical).toBe(`${(process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '')}/article/hello-world`);
   expect(meta('meta[property="og:type"]')).toBe('article');
   expect(meta('meta[property="og:url"]')).toBe(canonical);
-  expect(meta('meta[property="og:image"]')).toBe(`${window.location.origin}/cover.jpg`);
+  expect(meta('meta[property="og:image"]')).toBe(`${(process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '')}/cover.jpg`);
   expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
 });
 

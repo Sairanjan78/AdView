@@ -1,11 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  LuArrowRight, LuTrendingUp, LuClock, LuPenLine, LuSparkles, LuCompass,
+  LuArrowRight, LuTrendingUp, LuNewspaper, LuPenLine, LuArrowLeft, LuCompass,
 } from 'react-icons/lu';
-import FeaturedCard from '../../components/article/FeaturedCard';
 import ArticleCard from '../../components/article/ArticleCard';
-import SearchBar from '../../components/search/SearchBar';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -23,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import CoverImage from '../../components/ui/CoverImage';
 import './HomePage.css';
 
+const shortNames = { food: 'Food', arts: 'Culture', health: 'Health' };
 const toArticles = res => (res?.data?.articles || []).map(normalizeArticle);
 
 const HomePage = () => {
@@ -43,14 +42,13 @@ const HomePage = () => {
   const trendingList = trending || [];
   const writerList = (writers || []).filter(w => w.articles > 0);
 
-  // Lead story: the first featured article, otherwise the newest one
-  // While featured stories load, hold a placeholder rather than swapping the lead card later
-  const lead = featuredLoading ? null : (featuredList[0] || latestList[0]);
+  const [slide, setSlide] = useState(0);
+  const features = featuredList.length ? featuredList : latestList.slice(0, 1);
+  const lead = features[slide] || features[0];
   const leadLoading = !lead && (featuredLoading || latestLoading);
-  const picks = featuredList.filter(a => a.id !== lead?.id).slice(0, 2);
-  const shownIds = new Set([lead?.id, ...picks.map(a => a.id)]);
-  const moreStories = latestList.filter(a => !shownIds.has(a.id)).slice(0, 6);
-  const noArticles = !latestLoading && latestList.length === 0;
+  const remaining = latestList.filter(a => a.slug !== lead?.slug);
+  const moreStories = remaining.slice(0, 3);
+  const noArticles = !leadLoading && !lead;
 
   return (
     <>
@@ -73,52 +71,57 @@ const HomePage = () => {
         }}
       />
 
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="hero" aria-labelledby="hero-title">
-        <div className={`container hero__inner ${lead || leadLoading ? '' : 'hero__inner--solo'}`}>
-          <div className="hero__copy animate-fadeInUp">
-            <p className="page-eyebrow"><LuSparkles size={14} aria-hidden="true" /> {brand.tagline}</p>
-            <h1 className="hero__headline" id="hero-title">
-              Stories worth your <em className="text-accent">time</em>.
-            </h1>
-            <p className="hero__sub">
-              Thoughtful writing on technology, science, travel, culture and more, written to be read,
-              not skimmed.
-            </p>
-            <div className="hero__search">
-              <SearchBar variant="hero" placeholder="Search articles, writers, topics…" />
+      <div className="container edition">
+        <nav className="edition__topics" id="categories" aria-label="Browse categories">
+          <span>In this magazine</span>
+          {categories.map(cat => (
+            <Link key={cat.slug} to={`/categories/${cat.slug}`}>
+              <CategoryIcon icon={cat.icon} size={16} />
+              <b className="topic-full">{cat.name}</b>
+              <b className="topic-short">{shortNames[cat.slug] || cat.name}</b>
+            </Link>
+          ))}
+          <Link to="/about" className="edition__about">About us <LuArrowRight aria-hidden="true" /></Link>
+        </nav>
+        {leadLoading && <div aria-label="Loading featured article" className="edition__loading skeleton" />}
+        {lead && (
+          <section className="spotlight" aria-label="Featured stories">
+            <div className="spotlight__body" aria-live="polite" aria-atomic="true">
+              <div className="spotlight__kicker">
+                <span>Featured</span>
+                <Link to={`/categories/${lead.category.slug}`}>{lead.category.name}</Link>
+              </div>
+              <h1><Link to={`/article/${lead.slug}`}>{lead.title}</Link></h1>
+              <p>{lead.excerpt}</p>
+              <div className="spotlight__by">
+                <Link to={`/writer/${lead.author.username}`}>{lead.author.name}</Link>
+                <time dateTime={toIsoDate(lead.publishedAt)}>{formatPublished(lead.publishedAt)}</time>
+                <span>{lead.readTime} min read</span>
+              </div>
+              <Link className="spotlight__read" to={`/article/${lead.slug}`}>
+                Read story <LuArrowRight aria-hidden="true" size={18} />
+              </Link>
             </div>
-          </div>
-
-          {lead && (
-            <div className="hero__featured animate-fadeInUp" style={{ animationDelay: '0.1s' }}>
-              <FeaturedCard article={lead} size="lg" />
+            <div className="spotlight__photo">
+              <Link to={`/article/${lead.slug}`} tabIndex={-1} aria-hidden="true">
+                <CategoryIcon icon={lead.category.icon} size={80} />
+                <CoverImage key={lead.slug} src={lead.cover} width={1280} height={900} loading="eager" fetchPriority="high" />
+              </Link>
+              {features.length > 1 && (
+                <div className="spotlight__controls">
+                  <button type="button" aria-label="Previous story" onClick={() => setSlide(n => (n + features.length - 1) % features.length)}>
+                    <LuArrowLeft size={19} />
+                  </button>
+                  <span>{features.indexOf(lead) + 1} / {features.length}</span>
+                  <button type="button" aria-label="Next story" onClick={() => setSlide(n => (n + 1) % features.length)}>
+                    <LuArrowRight size={19} />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-          {leadLoading && (
-            <div className="hero__featured" aria-hidden="true">
-              <div className="home-skel-card home-skel-card--lg skeleton" />
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── Category chips ───────────────────────────────── */}
-      <section className="category-strip" id="categories" aria-label="Browse categories">
-        <div className="container">
-          <ul className="category-strip__scroll">
-            {categories.map(cat => (
-              <li key={cat.id}>
-                <Link to={`/categories/${cat.slug}`} className="category-pill" style={{ '--cat-color': cat.color }}>
-                  <CategoryIcon icon={cat.icon} size={16} className="category-pill__icon" />
-                  <span className="category-pill__name">{cat.name}</span>
-                  {cat.count > 0 && <span className="category-pill__count">{cat.count}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+          </section>
+        )}
+      </div>
 
       {noArticles ? (
         <section className="section">
@@ -141,22 +144,22 @@ const HomePage = () => {
         </section>
       ) : (
         <>
-          {/* ── Editor's picks ──────────────────────────── */}
-          {(picks.length > 0 || featuredLoading) && (
-            <section className="section section--tight" id="editors-picks" aria-labelledby="picks-title">
+          {/* ── Latest stories ──────────────────────────────── */}
+          {(moreStories.length > 0 || latestLoading) && (
+            <section className="section" id="latest" aria-labelledby="more-title">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title" id="picks-title">Editor’s picks</h2>
-                  <Link to="/explore" className="section-link">Explore all <LuArrowRight size={14} aria-hidden="true" /></Link>
+                  <h2 className="section-title" id="more-title">Latest stories</h2>
+                  <Link to="/latest" className="section-link">View all stories <LuArrowRight size={14} aria-hidden="true" /></Link>
                 </div>
-                {featuredLoading && picks.length === 0 ? (
-                  <div className="picks-grid" aria-hidden="true">
-                    {[0, 1].map(i => <div key={i} className="home-skel-card home-skel-card--sm skeleton" />)}
+                {latestLoading && moreStories.length === 0 ? (
+                  <div className="grid-3" aria-hidden="true">
+                    {[0, 1, 2].map(i => <ArticleCardSkeleton key={i} />)}
                   </div>
                 ) : (
-                  <div className="picks-grid stagger-children">
-                    {picks.map((article, index) => (
-                      <FeaturedCard key={article.id} article={article} size="sm" headingLevel="h3" priority={index === 0} />
+                  <div className="grid-3 stagger-children">
+                    {moreStories.map(article => (
+                      <ArticleCard key={article.id} article={article} />
                     ))}
                   </div>
                 )}
@@ -188,18 +191,18 @@ const HomePage = () => {
                 )}
               </div>
 
-              <div className="trending-latest__col" id="latest">
+              <div className="trending-latest__col" id="more-stories">
                 <div className="section-header">
                   <h2 className="section-title">
-                    <LuClock className="section-title-icon" size={22} aria-hidden="true" />
-                    Latest
+                    <LuNewspaper className="section-title-icon" size={22} aria-hidden="true" />
+                    More stories
                   </h2>
                   <Link to="/latest" className="section-link">See all <LuArrowRight size={13} aria-hidden="true" /></Link>
                 </div>
                 <div className="latest-list" aria-hidden={latestLoading && latestList.length === 0 ? 'true' : undefined}>
                   {latestLoading && latestList.length === 0
                     ? [0, 1, 2, 3].map(i => <LatestSkeleton key={i} />)
-                    : latestList.slice(0, 4).map(article => (
+                    : remaining.slice(3, 8).map(article => (
                       <LatestItem key={article.id} article={article} />
                     ))}
                 </div>
@@ -211,29 +214,6 @@ const HomePage = () => {
           <div className="container">
             <AdSlot slot={AD_SLOTS.home} />
           </div>
-
-          {/* ── More stories ──────────────────────────────── */}
-          {(moreStories.length > 0 || latestLoading) && (
-            <section className="section" id="more-stories" aria-labelledby="more-title">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title" id="more-title">More stories</h2>
-                  <Link to="/explore" className="section-link">Explore all <LuArrowRight size={14} aria-hidden="true" /></Link>
-                </div>
-                {latestLoading && moreStories.length === 0 ? (
-                  <div className="grid-3" aria-hidden="true">
-                    {[0, 1, 2, 3, 4, 5].map(i => <ArticleCardSkeleton key={i} />)}
-                  </div>
-                ) : (
-                  <div className="grid-3 stagger-children">
-                    {moreStories.map(article => (
-                      <ArticleCard key={article.id} article={article} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
 
           {/* ── Writers ───────────────────────────────────── */}
           {writerList.length > 0 && (
@@ -264,8 +244,8 @@ const HomePage = () => {
               </h2>
               <p className="write-cta__sub">
                 {isWriter
-                  ? 'Open the writer studio to draft and publish your next article.'
-                  : `Publish your ideas on ${brand.name}, build an audience, and earn from eligible advertising revenue under our transparent revenue-sharing programme.`}
+                  ? 'Open the writer studio to work on your next story.'
+                  : 'Share a family recipe, a local festival or a tradition you know well. Our editors review every submission.'}
               </p>
               {!isWriter && (
                 <p className="write-cta__disclaimer">
@@ -280,7 +260,7 @@ const HomePage = () => {
                 <>
                   <Button to="/register" variant="accent" size="lg" iconRight={<LuArrowRight />}>Start writing</Button>
                   <Button to="/writer-monetization-policy" variant="ghost" size="lg" icon={<LuCompass />} className="write-cta__ghost">
-                    How earnings work
+                    Writer policy
                   </Button>
                 </>
               )}

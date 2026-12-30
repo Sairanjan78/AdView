@@ -6,6 +6,7 @@ import Button from '../ui/Button';
 import Avatar from '../ui/Avatar';
 import BrandMark from './BrandMark';
 import LanguageSwitcher from './LanguageSwitcher';
+import ReadingSettings from './ReadingSettings';
 import brand from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
@@ -46,7 +47,7 @@ const Navbar = () => {
         setMobileOpen(false);
       }
     };
-    const desktop = window.matchMedia ? window.matchMedia('(min-width: 861px)') : null;
+    const desktop = window.matchMedia ? window.matchMedia('(min-width: 1180px)') : null;
     const onDesktop = (e) => { if (e.matches) setMobileOpen(false); };
     document.addEventListener('keydown', onKey);
     desktop?.addEventListener?.('change', onDesktop);
@@ -117,8 +118,10 @@ const Navbar = () => {
 
           {/* Desktop search */}
           <div className="navbar__search">
-            <SearchBar variant="navbar" />
+            <SearchBar variant="navbar" placeholder="Search…" />
           </div>
+
+          <ReadingSettings onOpen={closeMenu} />
 
           {/* Desktop actions */}
           <div className="navbar__actions">
@@ -126,9 +129,8 @@ const Navbar = () => {
             {isAuthenticated ? (
               <>
                 <Button to="/write" variant="primary" size="sm" icon={<LuPenLine />} className="navbar__write-btn">Write</Button>
-                <Link to={`/writer/${user.username}`} className="navbar__user-badge" title={user.name}>
+                <Link to={`/writer/${user.username}`} className="navbar__user-badge" title={user.name} aria-label={user.name}>
                   <Avatar src={user.avatar} name={user.name} size="sm" />
-                  <span className="navbar__user-name">{user.name.split(' ')[0]}</span>
                 </Link>
                 <Button variant="ghost" size="sm" onClick={logout} icon={<LuLogOut />} title="Sign out" aria-label="Sign out" />
               </>
