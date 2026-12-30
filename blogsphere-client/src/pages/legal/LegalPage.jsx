@@ -1,5 +1,6 @@
 import React from 'react';
 import Seo from '../../components/seo/Seo';
+import { BrandName } from '../../components/layout/BrandMark';
 import brand from '../../config/brand';
 import '../public/AboutPage.css';
 import './LegalPage.css';
@@ -8,6 +9,12 @@ import './LegalPage.css';
  * Shared layout for policy pages, reusing the About page's editorial styles.
  * sections: [{ id, title, body: <JSX> }]
  */
+const renderIntroduction = intro => {
+  if (typeof intro !== 'string' || !intro.includes(brand.name)) return intro;
+  const [before, after] = intro.split(brand.name);
+  return <>{before}<BrandName />{after}</>;
+};
+
 const LegalPage = ({ title, intro, description, sections, lastUpdated = brand.legalLastUpdated }) => (
   <>
     <Seo title={title} description={description || intro} />
@@ -17,7 +24,7 @@ const LegalPage = ({ title, intro, description, sections, lastUpdated = brand.le
         <div className="about-hero__glow" aria-hidden="true" />
         <div className="container about-hero__inner">
           <h1 className="about-hero__title">{title}</h1>
-          {intro && <p className="about-hero__sub">{intro}</p>}
+          {intro && <p className="about-hero__sub">{renderIntroduction(intro)}</p>}
           <p className="legal-page__updated">Last updated: {lastUpdated}</p>
         </div>
       </section>

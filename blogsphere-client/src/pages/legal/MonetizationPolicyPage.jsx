@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from './LegalPage';
@@ -14,13 +15,13 @@ const MonetizationPolicyPage = () => (
         body: (
           <>
             <p>
-              {brand.name} operates the advertising (publisher) account for the whole site. Under our platform
+              <BrandName /> operates the advertising (publisher) account for the whole site. Under our platform
               policy, up to {brand.revenueShare.writerPool}% of eligible, finalized advertising revenue may be
               distributed to writers whose original articles generate it; the remainder covers hosting, moderation
               and development.
             </p>
             <p>
-              Revenue sharing is a {brand.name} policy. It is not a payment, partnership or guarantee from Google or
+              Revenue sharing is a <BrandName /> policy. It is not a payment, partnership or guarantee from Google or
               any other ad provider, and writers must not join or contact ad networks on the platform's behalf.
             </p>
           </>

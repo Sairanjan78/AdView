@@ -1,12 +1,15 @@
 import React from 'react';
 import { LuFeather } from 'react-icons/lu';
-import brand from '../../config/brand';
+import { language, locale, localText } from '../../i18n/languages';
+import { ui } from '../../i18n/labels';
 
-/** Logo: feather mark + wordmark. Shared by the navbar, footer and auth pages. */
+export const homeLabel = `${language.brand} ${locale === 'en' ? 'home' : ui.home}`;
+export const BrandName = () => <bdi className="notranslate" {...localText}>{language.brand}</bdi>;
+
 const BrandMark = ({ className = '' }) => (
-  <span className={`brand-mark ${className}`.trim()}>
+  <span className={`brand-mark notranslate ${className}`.trim()} translate="no">
     <span className="brand-mark__icon" aria-hidden="true"><LuFeather /></span>
-    <span className="brand-mark__name">{brand.name}</span>
+    <span className="brand-mark__name"><BrandName /></span>
   </span>
 );
 

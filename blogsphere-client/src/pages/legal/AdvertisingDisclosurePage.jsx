@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from './LegalPage';
@@ -15,12 +16,12 @@ const AdvertisingDisclosurePage = () => (
         body: (
           <>
             <p>
-              {brand.name} is free to read because it shows advertising, served by Google AdSense. Ads are clearly
+              <BrandName /> is free to read because it shows advertising, served by Google AdSense. Ads are clearly
               labelled "Advertisement" and are kept separate from article content.
             </p>
             <p>
               Advertisers do not choose, review or pay for our articles, and writers do not control which ads appear.
-              Seeing an ad next to an article is not an endorsement by the writer or by {brand.name}.
+              Seeing an ad next to an article is not an endorsement by the writer or by <BrandName />.
             </p>
           </>
         ),

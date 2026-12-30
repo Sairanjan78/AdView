@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LuUser, LuMail, LuLock, LuEye, LuEyeOff, LuArrowRight, LuCircleAlert } from 'react-icons/lu';
 import Button from '../../components/ui/Button';
-import BrandMark from '../../components/layout/BrandMark';
+import BrandMark, { homeLabel } from '../../components/layout/BrandMark';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
 import { useAuth } from '../../context/AuthContext';
@@ -57,7 +57,7 @@ const RegisterPage = () => {
 
           {/* Header */}
           <div className="auth-card__header">
-            <Link to="/" className="auth-logo" aria-label={`${brand.name} home`}>
+            <Link to="/" className="auth-logo" aria-label={homeLabel}>
               <BrandMark />
             </Link>
             <h1 className="auth-card__title">Become a Writer</h1>

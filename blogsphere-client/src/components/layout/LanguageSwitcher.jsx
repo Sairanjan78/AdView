@@ -1,90 +1,64 @@
 import React, { useEffect, useState } from 'react';
-import { LuLanguages } from 'react-icons/lu';
+import { useLocation } from 'react-router-dom';
+import { LuLanguages, LuRotateCw, LuX } from 'react-icons/lu';
+import { LANGUAGES, locale, localText, saveLanguage } from '../../i18n/languages';
+import { ui } from '../../i18n/labels';
+import { loadTranslator, requestTranslation, watchTranslation } from '../../i18n/translation';
 import './LanguageSwitcher.css';
 
-// Machine translation in the visitor's browser (Google Translate widget).
-// Translated text is never indexed or stored, so it doesn't create new pages
-// (safe for AdSense and SEO).
-export const LANGUAGES = [
-  ['en', 'English'],
-  ['or', 'ଓଡ଼ିଆ (Odia)'],
-  ['hi', 'हिन्दी (Hindi)'],
-  ['bn', 'বাংলা (Bengali)'],
-  ['te', 'తెలుగు (Telugu)'],
-  ['ta', 'தமிழ் (Tamil)'],
-  ['mr', 'मराठी (Marathi)'],
-  ['gu', 'ગુજરાતી (Gujarati)'],
-  ['kn', 'ಕನ್ನಡ (Kannada)'],
-  ['ml', 'മലയാളം (Malayalam)'],
-  ['pa', 'ਪੰਜਾਬੀ (Punjabi)'],
-  ['as', 'অসমীয়া (Assamese)'],
-  ['ur', 'اردو (Urdu)'],
-  ['ne', 'नेपाली (Nepali)'],
-  ['sa', 'संस्कृतम् (Sanskrit)'],
-  ['mai', 'मैथिली (Maithili)'],
-  ['kok', 'कोंकणी (Konkani)'],
-  ['doi', 'डोगरी (Dogri)'],
-  ['mni-Mtei', 'ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)'],
-  ['sd', 'سنڌي (Sindhi)'],
-];
-
-export const readLang = () => {
-  const m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : 'en';
-};
-
-export const setCookie = (value) => {
-  const host = window.location.hostname;
-  const domains = ['', host, `.${host.replace(/^www\./, '')}`];
-  domains.forEach(d => {
-    const dom = d ? `; domain=${d}` : '';
-    document.cookie = value
-      ? `googtrans=${value}; path=/${dom}`
-      : `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${dom}`;
-  });
-};
-
-let loaded = false;
-const loadWidget = () => {
-  if (loaded) return;
-  loaded = true;
-  window.googleTranslateElementInit = () => {
-    // eslint-disable-next-line no-new
-    new window.google.translate.TranslateElement(
-      { pageLanguage: 'en', includedLanguages: LANGUAGES.map(l => l[0]).join(','), autoDisplay: false },
-      'google_translate_element'
-    );
-  };
-  const s = document.createElement('script');
-  s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  s.async = true;
-  document.body.appendChild(s);
-};
-
-export default function LanguageSwitcher({ className = '' }) {
-  const [lang, setLang] = useState('en');
+export function SiteTranslation() {
+  const { pathname, search } = useLocation();
+  const [ready, setReady] = useState(false);
+  const [retry, setRetry] = useState(false);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
-    const current = readLang();
-    setLang(current);
-    if (current !== 'en') loadWidget();
-  }, []);
+    if (locale === 'en' || ready) return undefined;
+    const timer = setTimeout(() => {
+      if (!window.google?.translate?.TranslateElement) document.getElementById('bsm-translate-script')?.remove();
+      setRetry(true);
+    }, 15000);
+    loadTranslator(() => {
+      clearTimeout(timer);
+      setRetry(false);
+      setReady(true);
+    }, () => {
+      clearTimeout(timer);
+      setRetry(true);
+    });
+    return () => clearTimeout(timer);
+  }, [ready, run]);
 
-  const onChange = (e) => {
-    const next = e.target.value;
-    setLang(next);
-    setCookie(next === 'en' ? null : `/en/${next}`);
-    window.location.reload();
-  };
+  useEffect(() => {
+    if (!ready) return undefined;
+    setRetry(false);
+    const main = document.getElementById('main-content');
+    return watchTranslation(main, locale, setRetry);
+  }, [ready, pathname, search, run]);
 
+  if (!retry) return null;
   return (
-    <label className={`lang-switcher notranslate ${className}`} title="Translate this site">
+    <div className="translation-retry notranslate" {...localText} role="status">
+      <button type="button" onClick={() => {
+        setRetry(false);
+        if (ready) requestTranslation(locale);
+        setRun(n => n + 1);
+      }}><LuRotateCw aria-hidden="true" />{ui.retry}</button>
+      <button type="button" aria-label="Dismiss" onClick={() => setRetry(false)}><LuX /></button>
+    </div>
+  );
+}
+
+export default function LanguageSwitcher({ className = '' }) {
+  return (
+    <label className={`lang-switcher notranslate ${className}`} translate="no" title="Translate this site">
       <LuLanguages aria-hidden="true" />
       <span className="sr-only">Language</span>
-      <select value={lang} onChange={onChange} aria-label="Choose language">
-        {LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+      <select value={locale} onChange={e => {
+        if (saveLanguage(e.target.value)) window.location.reload();
+      }} aria-label="Choose language">
+        {LANGUAGES.map(([code, name]) => <option key={code} lang={code} value={code}>{name}</option>)}
       </select>
-      <span id="google_translate_element" hidden />
     </label>
   );
 }

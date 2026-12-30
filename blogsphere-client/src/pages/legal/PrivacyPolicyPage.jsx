@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from './LegalPage';
@@ -17,7 +18,7 @@ const PrivacyPolicyPage = () => (
         title: 'Overview',
         body: (
           <p>
-            This Privacy Policy explains what information {brand.name} ("we", "us") collects when you visit{' '}
+            This Privacy Policy explains what information <BrandName /> ("we", "us") collects when you visit{' '}
             {brand.url} or use our services, how we use it, and the choices you have. By using the site you agree
             to this policy. If you have questions, contact us at <a href={`mailto:${brand.email}`}>{brand.email}</a>.
           </p>
@@ -146,7 +147,7 @@ const PrivacyPolicyPage = () => (
         title: "Children's Privacy",
         body: (
           <p>
-            {brand.name} is not directed to children under 13 (or the minimum age required in your country), and we do
+            <BrandName /> is not directed to children under 13 (or the minimum age required in your country), and we do
             not knowingly collect their personal information. If you believe a child has given us personal data,
             please contact us and we will delete it.
           </p>

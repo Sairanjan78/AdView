@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from './LegalPage';
@@ -14,7 +15,7 @@ const TermsPage = () => (
         title: 'Acceptance of These Terms',
         body: (
           <p>
-            By accessing or using {brand.name} ({brand.url}) you agree to these Terms of Service and our{' '}
+            By accessing or using <BrandName /> ({brand.url}) you agree to these Terms of Service and our{' '}
             <Link to="/privacy-policy">Privacy Policy</Link>. If you do not agree, please do not use the site.
           </p>
         ),
@@ -36,7 +37,7 @@ const TermsPage = () => (
         body: (
           <>
             <p>
-              You keep ownership of the articles you publish. By publishing, you grant {brand.name} a worldwide,
+              You keep ownership of the articles you publish. By publishing, you grant <BrandName /> a worldwide,
               non-exclusive, royalty-free licence to host, display, distribute and promote your content on the
               platform and its channels, and to show advertising alongside it.
             </p>
@@ -78,7 +79,7 @@ const TermsPage = () => (
         title: 'Intellectual Property',
         body: (
           <p>
-            The {brand.name} name, logo, design and software are owned by us and may not be used without permission.
+            The <BrandName /> name, logo, design and software are owned by us and may not be used without permission.
             If you believe content on the site infringes your copyright, email{' '}
             <a href={`mailto:${brand.email}`}>{brand.email}</a> with the details and we will respond promptly.
           </p>
@@ -95,7 +96,7 @@ const TermsPage = () => (
               warranties of any kind.
             </p>
             <p>
-              To the fullest extent permitted by law, {brand.name} is not liable for indirect, incidental or
+              To the fullest extent permitted by law, <BrandName /> is not liable for indirect, incidental or
               consequential damages arising from your use of the site or reliance on any content.
             </p>
           </>

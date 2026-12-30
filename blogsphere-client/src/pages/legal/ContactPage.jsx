@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuSend, LuMail, LuCircleCheck, LuCircleAlert } from 'react-icons/lu';
@@ -70,9 +71,9 @@ const ContactPage = () => {
 
         <div className="container legal-page__content">
           <section className="about-section" id="who-we-are">
-            <h2 className="about-section__title">Who runs {brand.name}</h2>
+            <h2 className="about-section__title">Who runs <BrandName /></h2>
             <p>
-              {brand.name} is an independent online magazine founded in 2026 by Sairanjan Biswal, a software
+              <BrandName /> is an independent online magazine founded in 2026 by Sairanjan Biswal, a software
               engineer from Odisha, India. He edits the site and reviews every article before it is published,
               so your message reaches the person who can act on it, not a call centre. You can read more about
               the site and its standards on our <Link to="/about">About page</Link>.

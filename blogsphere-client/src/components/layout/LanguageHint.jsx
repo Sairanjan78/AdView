@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LuLanguages, LuX } from 'react-icons/lu';
-import { LANGUAGES, setCookie, readLang } from './LanguageSwitcher';
+import { LANGUAGES, saveLanguage, locale } from '../../i18n/languages';
 import './LanguageHint.css';
 
 const KEY = 'bsm_lang_hint_done';
@@ -16,7 +16,7 @@ export default function LanguageHint() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(KEY) || readLang() !== 'en') return;
+      if (localStorage.getItem(KEY) || locale !== 'en') return;
     } catch (e) { return; }
     const prefs = (navigator.languages || [navigator.language || '']).map(l => (l || '').toLowerCase());
     let match = null;
@@ -52,8 +52,7 @@ export default function LanguageHint() {
 
   const translate = (code) => {
     done();
-    setCookie(`/en/${code}`);
-    window.location.reload();
+    if (saveLanguage(code)) window.location.reload();
   };
 
   if (!show) return null;

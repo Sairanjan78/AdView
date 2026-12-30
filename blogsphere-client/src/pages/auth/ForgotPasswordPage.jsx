@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LuMail, LuArrowRight, LuArrowLeft, LuCircleAlert, LuMailCheck } from 'react-icons/lu';
 import Button from '../../components/ui/Button';
-import BrandMark from '../../components/layout/BrandMark';
+import BrandMark, { homeLabel } from '../../components/layout/BrandMark';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
 import { authApi } from '../../services/api';
@@ -44,7 +44,7 @@ const ForgotPasswordPage = () => {
       <div className="auth-page">
         <div className="auth-card animate-fadeInUp">
           <div className="auth-card__header">
-            <Link to="/" className="auth-logo" aria-label={`${brand.name} home`}>
+            <Link to="/" className="auth-logo" aria-label={homeLabel}>
               <BrandMark />
             </Link>
             {sentTo ? (

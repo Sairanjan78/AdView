@@ -1,3 +1,6 @@
+import { BrandName } from '../../components/layout/BrandMark';
+import { localText } from '../../i18n/languages';
+import { ui } from '../../i18n/labels';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -86,9 +89,9 @@ const HomePage = () => {
         {leadLoading && <div aria-label="Loading featured article" className="edition__loading skeleton" />}
         {lead && (
           <section className="spotlight" aria-label="Featured stories">
-            <div className="spotlight__body" aria-live="polite" aria-atomic="true">
+            <div key={lead.slug} className="spotlight__body" aria-live="polite" aria-atomic="true">
               <div className="spotlight__kicker">
-                <span>Featured</span>
+                <span className="notranslate" {...localText}>{ui.featured}</span>
                 <Link to={`/categories/${lead.category.slug}`}>{lead.category.name}</Link>
               </div>
               <h1><Link to={`/article/${lead.slug}`}>{lead.title}</Link></h1>
@@ -98,8 +101,8 @@ const HomePage = () => {
                 <time dateTime={toIsoDate(lead.publishedAt)}>{formatPublished(lead.publishedAt)}</time>
                 <span>{lead.readTime} min read</span>
               </div>
-              <Link className="spotlight__read" to={`/article/${lead.slug}`}>
-                Read story <LuArrowRight aria-hidden="true" size={18} />
+              <Link className="spotlight__read notranslate" {...localText} to={`/article/${lead.slug}`}>
+                {ui.read} <LuArrowRight aria-hidden="true" size={18} />
               </Link>
             </div>
             <div className="spotlight__photo">
@@ -132,7 +135,7 @@ const HomePage = () => {
               title={latestError ? 'We couldn’t load the stories' : 'No stories yet'}
               action={!latestError && (isWriter
                 ? <Button to="/write" variant="primary" icon={<LuPenLine />}>Write your first post</Button>
-                : <Button to="/about" variant="outline">About {brand.name}</Button>)}
+                : <Button to="/about" variant="outline">About <BrandName /></Button>)}
             >
               {latestError
                 ? latestError.message
@@ -149,7 +152,7 @@ const HomePage = () => {
             <section className="section" id="latest" aria-labelledby="more-title">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title" id="more-title">Latest stories</h2>
+                  <h2 className="section-title notranslate" {...localText} id="more-title">{ui.latest}</h2>
                   <Link to="/latest" className="section-link">View all stories <LuArrowRight size={14} aria-hidden="true" /></Link>
                 </div>
                 {latestLoading && moreStories.length === 0 ? (
@@ -172,9 +175,9 @@ const HomePage = () => {
             <div className="container trending-latest__grid">
               <div className="trending-latest__col" id="trending">
                 <div className="section-header">
-                  <h2 className="section-title">
+                  <h2 className="section-title notranslate" {...localText}>
                     <LuTrendingUp className="section-title-icon" size={22} aria-hidden="true" />
-                    Most read
+                    {ui.popular}
                   </h2>
                   <Link to="/trending" className="section-link">See all <LuArrowRight size={13} aria-hidden="true" /></Link>
                 </div>
@@ -193,9 +196,9 @@ const HomePage = () => {
 
               <div className="trending-latest__col" id="more-stories">
                 <div className="section-header">
-                  <h2 className="section-title">
+                  <h2 className="section-title notranslate" {...localText}>
                     <LuNewspaper className="section-title-icon" size={22} aria-hidden="true" />
-                    More stories
+                    {ui.more}
                   </h2>
                   <Link to="/latest" className="section-link">See all <LuArrowRight size={13} aria-hidden="true" /></Link>
                 </div>
@@ -220,7 +223,7 @@ const HomePage = () => {
             <section className="section" id="writers" aria-labelledby="writers-title">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title" id="writers-title">The writers</h2>
+                  <h2 className="section-title notranslate" {...localText} id="writers-title">{ui.writers}</h2>
                 </div>
                 <div className="writers-grid stagger-children">
                   {writerList.map(author => (

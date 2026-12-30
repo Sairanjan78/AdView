@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
+import { SiteTranslation } from './components/layout/LanguageSwitcher';
 import LanguageHint from './components/layout/LanguageHint';
 import Footer from './components/layout/Footer';
 import ScrollManager from './components/layout/ScrollManager';
@@ -64,6 +65,7 @@ function App() {
           <div className="page-wrapper">
             <Navbar />
             <LanguageHint />
+            <SiteTranslation />
             <main className="page-content" id="main-content">
               <Suspense fallback={<PageLoader />}>
                 <Routes>

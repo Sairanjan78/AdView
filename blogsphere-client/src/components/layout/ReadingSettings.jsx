@@ -3,15 +3,17 @@ import { useLocation } from 'react-router-dom';
 import {
   LuBookOpen, LuMonitor, LuMoon, LuSun, LuMinus, LuPlus, LuRotateCcw, LuX, LuCheck,
 } from 'react-icons/lu';
+import { reading } from '../../i18n/labels';
+import { locale, localText } from '../../i18n/languages';
 import './ReadingSettings.css';
 
 const KEY = 'bsm-reading';
 const DEFAULTS = { theme: 'auto', font: 'serif', size: 100 };
 const THEMES = [
-  { value: 'auto', label: 'Auto', icon: LuMonitor },
-  { value: 'light', label: 'Light', icon: LuSun },
-  { value: 'reading', label: 'Reading', icon: LuBookOpen },
-  { value: 'dark', label: 'Dark', icon: LuMoon },
+  { value: 'auto', label: reading.auto, icon: LuMonitor },
+  { value: 'light', label: reading.light, icon: LuSun },
+  { value: 'reading', label: reading.reading, icon: LuBookOpen },
+  { value: 'dark', label: reading.dark, icon: LuMoon },
 ];
 const SIZES = [90, 100, 110, 120, 130, 140, 150];
 
@@ -103,27 +105,27 @@ const ReadingSettings = ({ onOpen }) => {
   };
 
   return (
-    <div className="reader" ref={container}>
+    <div className="reader notranslate" {...localText} ref={container}>
       <button type="button" className="reader__toggle" ref={trigger}
-        title="Reading settings" aria-label="Reading settings" aria-expanded={open}
+        title={reading.title} aria-label={reading.title} aria-expanded={open}
         aria-controls="reading-settings" onClick={() => {
           if (!open) onOpen?.();
           setOpen(!open);
         }}>
-        <Icon size={17} aria-hidden="true" /><span aria-hidden="true">Aa</span>
+        <Icon size={17} aria-hidden="true" /><span className="notranslate" translate="no" aria-hidden="true">Aa</span>
       </button>
-      <section id="reading-settings" className="reader__panel" hidden={!open} aria-label="Reading settings">
+      <section id="reading-settings" className="reader__panel" hidden={!open} aria-label={reading.title}>
         <div className="reader__row">
-          <h2>Reading settings</h2>
+          <h2>{reading.title}</h2>
           <button type="button" className="reader__close" aria-label="Close reading settings" onClick={close}>
             <LuX size={20} aria-hidden="true" />
           </button>
         </div>
         <fieldset>
-          <legend>Theme</legend>
+          <legend>{reading.theme}</legend>
           <div className="reader__themes">
             {THEMES.map(({ value, label, icon: ThemeIcon }) => (
-              <label key={value} title={value === 'auto' ? 'Follow device appearance' : label}>
+              <label key={value} title={value === 'auto' && locale === 'en' ? 'Follow device appearance' : label}>
                 <input type="radio" className="sr-only" name="site-theme" value={value}
                   checked={prefs.theme === value} onChange={() => change({ theme: value })} />
                 <span className={`reader__swatch reader__swatch--${value}`}>
@@ -135,19 +137,19 @@ const ReadingSettings = ({ onOpen }) => {
           </div>
         </fieldset>
         <fieldset>
-          <legend>Article font</legend>
+          <legend>{reading.font}</legend>
           <div className="reader__fonts">
             {['serif', 'sans'].map(value => (
               <label key={value}>
                 <input type="radio" className="sr-only" name="article-font" value={value}
                   checked={prefs.font === value} onChange={() => change({ font: value })} />
-                <span>{value === 'serif' ? 'Serif' : 'Sans serif'}</span>
+                <span>{reading[value]}</span>
               </label>
             ))}
           </div>
         </fieldset>
         <div className="reader__row">
-          <span>Text size</span>
+          <span>{reading.size}</span>
           <div className="reader__stepper">
             <button type="button" aria-label="Decrease text size" disabled={prefs.size === SIZES[0]}
               onClick={() => change({ size: prefs.size - 10 })}><LuMinus aria-hidden="true" /></button>
@@ -157,7 +159,7 @@ const ReadingSettings = ({ onOpen }) => {
           </div>
         </div>
         <button type="button" className="reader__reset" onClick={() => change(null)}>
-          <LuRotateCcw size={14} aria-hidden="true" /> Reset
+          <LuRotateCcw size={14} aria-hidden="true" /> {reading.reset}
         </button>
       </section>
     </div>

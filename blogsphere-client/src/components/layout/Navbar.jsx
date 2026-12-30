@@ -4,18 +4,19 @@ import { LuMenu, LuX, LuPenLine, LuLogIn, LuLogOut } from 'react-icons/lu';
 import SearchBar from '../search/SearchBar';
 import Button from '../ui/Button';
 import Avatar from '../ui/Avatar';
-import BrandMark from './BrandMark';
+import BrandMark, { homeLabel } from './BrandMark';
 import LanguageSwitcher from './LanguageSwitcher';
 import ReadingSettings from './ReadingSettings';
-import brand from '../../config/brand';
+import { localText } from '../../i18n/languages';
+import { ui } from '../../i18n/labels';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
 const NAV_LINKS = [
-  { to: '/',           label: 'Home',       exact: true },
-  { to: '/explore',    label: 'Explore'     },
-  { to: '/trending',   label: 'Trending'    },
-  { to: '/categories', label: 'Categories'  },
+  { to: '/',           label: ui.home,       exact: true },
+  { to: '/explore',    label: ui.explore     },
+  { to: '/trending',   label: ui.trending    },
+  { to: '/categories', label: ui.categories  },
 ];
 
 const Navbar = () => {
@@ -98,12 +99,12 @@ const Navbar = () => {
       <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} role="banner">
         <div className="container navbar__inner">
           {/* Logo */}
-          <Link to="/" className="navbar__logo" aria-label={`${brand.name} home`} onClick={closeMenu}>
+          <Link to="/" className="navbar__logo" aria-label={homeLabel} onClick={closeMenu}>
             <BrandMark />
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="navbar__links" aria-label="Main navigation">
+          <nav className="navbar__links notranslate" {...localText} aria-label="Main navigation">
             {NAV_LINKS.map(({ to, label, exact }) => (
               <NavLink
                 key={to}
@@ -173,7 +174,7 @@ const Navbar = () => {
           <SearchBar variant="page" />
           <LanguageSwitcher className="navbar-drawer__lang" />
 
-          <nav className="navbar-drawer__links" aria-label="Mobile navigation">
+          <nav className="navbar-drawer__links notranslate" {...localText} aria-label="Mobile navigation">
             {NAV_LINKS.map(({ to, label, exact }) => (
               <NavLink
                 key={to}

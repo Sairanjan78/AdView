@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LuMail, LuLock, LuEye, LuEyeOff, LuArrowRight, LuCircleAlert, LuCircleCheck } from 'react-icons/lu';
 import Button from '../../components/ui/Button';
 import GoogleSignInButton, { isGoogleSignInEnabled } from '../../components/auth/GoogleSignInButton';
-import BrandMark from '../../components/layout/BrandMark';
+import BrandMark, { BrandName, homeLabel } from '../../components/layout/BrandMark';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
 import { useAuth } from '../../context/AuthContext';
@@ -67,7 +67,7 @@ const LoginPage = () => {
         <div className="auth-card animate-fadeInUp">
 
           <div className="auth-card__header">
-            <Link to="/" className="auth-logo" aria-label={`${brand.name} home`}>
+            <Link to="/" className="auth-logo" aria-label={homeLabel}>
               <BrandMark />
             </Link>
             <h1 className="auth-card__title">Welcome back</h1>
@@ -158,7 +158,7 @@ const LoginPage = () => {
           </form>
 
           <p className="auth-card__footer-text">
-            Want to write on {brand.name}?{' '}
+            Want to write on <BrandName />?{' '}
             <Link to="/register" className="auth-link">Apply as Writer</Link>
           </p>
         </div>

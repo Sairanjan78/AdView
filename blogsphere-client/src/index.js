@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { applyLanguageFont } from './i18n/languages';
+
+applyLanguageFont();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

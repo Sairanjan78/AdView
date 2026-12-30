@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { LuTwitter, LuInstagram, LuLinkedin, LuMail } from 'react-icons/lu';
 import brand from '../../config/brand';
-import BrandMark from './BrandMark';
+import BrandMark, { BrandName, homeLabel } from './BrandMark';
 import './Footer.css';
 
 const FOOTER_LINKS = {
@@ -41,7 +41,7 @@ const Footer = () => (
   <footer className="footer" role="contentinfo">
     <div className="container footer__main">
       <div className="footer__brand-col">
-        <Link to="/" className="footer__logo" aria-label={`${brand.name} home`}>
+        <Link to="/" className="footer__logo" aria-label={homeLabel}>
           <BrandMark />
         </Link>
         <p className="footer__brand-desc">{brand.description}</p>
@@ -81,10 +81,10 @@ const Footer = () => (
     <div className="footer__bottom">
       <div className="container footer__bottom-inner">
         <p className="footer__copyright">
-          © {new Date().getFullYear()} {brand.name}. All rights reserved.
+          © {new Date().getFullYear()} <BrandName />. All rights reserved.
         </p>
         <p className="footer__disclaimer">
-          Advertising earnings displayed are estimates only. Actual payouts depend on finalized provider reports and platform policy. {brand.name} operates the publisher account; revenue sharing is a platform policy, not a Google or Meta guarantee.
+          Advertising earnings displayed are estimates only. Actual payouts depend on finalized provider reports and platform policy. <BrandName /> operates the publisher account; revenue sharing is a platform policy, not a Google or Meta guarantee.
         </p>
       </div>
     </div>

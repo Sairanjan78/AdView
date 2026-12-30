@@ -5,7 +5,7 @@ import {
 } from 'react-icons/lu';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
-import BrandMark from '../../components/layout/BrandMark';
+import BrandMark, { homeLabel } from '../../components/layout/BrandMark';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
 import { authApi } from '../../services/api';
@@ -90,7 +90,7 @@ const ResetPasswordPage = () => {
       <div className="auth-page">
         <div className="auth-card animate-fadeInUp">
           <div className="auth-card__header">
-            <Link to="/" className="auth-logo" aria-label={`${brand.name} home`}>
+            <Link to="/" className="auth-logo" aria-label={homeLabel}>
               <BrandMark />
             </Link>
             {linkState !== 'invalid' && (

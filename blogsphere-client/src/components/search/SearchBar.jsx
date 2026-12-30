@@ -1,3 +1,5 @@
+import { ui } from '../../i18n/labels';
+import { locale } from '../../i18n/languages';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LuSearch, LuX } from 'react-icons/lu';
@@ -51,19 +53,19 @@ const SearchBar = ({ variant = 'navbar', placeholder = 'Search articles, topics,
       onSubmit={handleSubmit}
       role="search"
     >
-      <button type="submit" className="search-bar__icon-btn" aria-label="Search">
+      <button type="submit" className="search-bar__icon-btn" aria-label={ui.search}>
         <LuSearch className="search-bar__icon" aria-hidden="true" />
       </button>
       <input
         ref={inputRef}
         type="search"
         className="search-bar__input"
-        placeholder={placeholder}
+        placeholder={locale === 'en' ? placeholder : `${ui.search}…`}
         value={query}
         onChange={e => setQuery(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        aria-label="Search"
+        aria-label={ui.search}
         autoComplete="off"
         spellCheck={false}
       />
@@ -76,8 +78,8 @@ const SearchBar = ({ variant = 'navbar', placeholder = 'Search articles, topics,
         <kbd className="search-bar__shortcut" aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
       )}
       {variant === 'hero' && (
-        <button type="submit" className="search-bar__submit-btn" aria-label="Search">
-          Search
+        <button type="submit" className="search-bar__submit-btn" aria-label={ui.search}>
+          {ui.search}
         </button>
       )}
     </form>

@@ -1,3 +1,4 @@
+import { BrandName } from '../../components/layout/BrandMark';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LuArrowRight, LuPenLine, LuShield, LuGlobe, LuTrendingUp } from 'react-icons/lu';
@@ -57,7 +58,7 @@ const AboutPage = () => (
         <div className="about-hero__glow" aria-hidden="true" />
         <div className="container about-hero__inner">
           <h1 className="about-hero__title">
-            About {brand.name}
+            About <BrandName />
           </h1>
           <p className="about-hero__sub">{brand.description}</p>
         </div>
@@ -68,7 +69,7 @@ const AboutPage = () => (
         <section className="about-section" id="topics">
           <h2 className="about-section__title">What We Cover</h2>
           <p className="about-body-text">
-            {brand.name} focuses on Odisha and India: regional food and recipes such as pakhala bhata, festivals,
+            <BrandName /> focuses on Odisha and India: regional food and recipes such as pakhala bhata, festivals,
             arts and culture, and the traditional herbal plants found in Indian homes and gardens. Browse{' '}
             <Link to="/categories/food" className="auth-link">Food</Link>,{' '}
             <Link to="/categories/arts" className="auth-link">Arts &amp; Culture</Link> and{' '}
@@ -81,7 +82,7 @@ const AboutPage = () => (
           <h2 className="about-section__title">Our Mission</h2>
           <div className="about-mission-grid">
             <p className="about-body-text">
-              {brand.name} exists to give every idea a platform and every reader the stories they're looking for.
+              <BrandName /> exists to give every idea a platform and every reader the stories they're looking for.
               We believe great writing should be accessible across languages, cultures, niches, and disciplines.
             </p>
             <p className="about-body-text">
@@ -110,7 +111,7 @@ const AboutPage = () => (
           <div className="about-policy-note">
             <h2 className="about-section__title">Advertising &amp; earnings</h2>
             <p className="about-body-text">
-              {brand.name} monetises through Google AdSense and may integrate other eligible advertising providers in the future.
+              <BrandName /> monetises through Google AdSense and may integrate other eligible advertising providers in the future.
               The platform owner operates the approved publisher account. Advertising revenue is received by the platform and
               distributed to eligible writers according to our revenue-sharing policy, currently a{' '}
               <strong>{brand.revenueShare.writerPool}% writer pool</strong> and{' '}
@@ -131,7 +132,7 @@ const AboutPage = () => (
           <span id="founder" aria-hidden="true" />
           <h2 className="about-section__title">About the Author</h2>
           <p className="about-body-text">
-            {brand.name} is written and edited by <strong>Sairanjan Biswal</strong>, who is from Balasore,
+            <BrandName /> is written and edited by <strong>Sairanjan Biswal</strong>, who is from Balasore,
             Odisha. He completed his Master of Computer Applications (MCA) at NIIS Institute of Business
             Administration, Bhubaneswar, in 2026, and built this site himself.
           </p>

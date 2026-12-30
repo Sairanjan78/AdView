@@ -1,3 +1,5 @@
+import { localText } from '../../i18n/languages';
+import { ui } from '../../i18n/labels';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -249,7 +251,7 @@ const ArticleDetailPage = () => {
         }}
       />
 
-      <article className="article-detail">
+      <article key={article.slug} className="article-detail">
         <header className="article-detail__header container">
           <Link to={`/categories/${category.slug}`} className="kicker article-detail__kicker" style={{ '--cat-color': category.color }}>
             <CategoryIcon icon={category.icon} size={15} /> {category.name}
@@ -294,7 +296,7 @@ const ArticleDetailPage = () => {
         <div className="article-detail__content container" id="article-content">
           {toc.length >= 3 && (
             <nav className="article-toc" aria-label="In this article">
-              <strong className="article-toc__title">In this article</strong>
+              <strong className="article-toc__title notranslate" {...localText}>{ui.contents}</strong>
               <ol>
                 {toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}
               </ol>
