@@ -10,11 +10,12 @@ import { articleApi } from '../../services/api';
 import useCategories from '../../hooks/useCategories';
 import BlockEditor from './BlockEditor';
 import { TEMPLATES, blocksToHtml, blocksFromHtml } from './articleBlocks';
+import EditorialRelease from './EditorialRelease';
 import './WritePage.css';
 
 const WritePage = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, isWriter } = useAuth();
   const { categories: CATEGORIES } = useCategories();
 
   const [formData, setFormData] = useState({
@@ -30,7 +31,9 @@ const WritePage = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [searchParams] = useSearchParams();
-  const [editId, setEditId] = useState(null);
+  const [target, setTarget] = useState(null);
+  const editId = target?.slug === searchParams.get('edit') ? target.id : null;
+  const edition = searchParams.get('collection') === '2027';
   const [mode, setMode] = useState('easy');
   const [blocks, setBlocks] = useState([]);
   const [preview, setPreview] = useState(false);
@@ -43,7 +46,7 @@ const WritePage = () => {
     articleApi.getArticleBySlug(slug)
       .then((res) => {
         const id = res?.data?.article?._id || res?.data?.article?.id;
-        if (id) setEditId(id);
+        if (id) setTarget({ id, slug });
         else setErrorMsg('Article to edit not found');
       })
       .catch((err) => setErrorMsg(err.message || 'Article to edit not found'));
@@ -67,6 +70,7 @@ const WritePage = () => {
           content: typeof d.content === 'string' ? d.content : prev.content
         }));
         if (typeof d.content === 'string' && d.content.trim()) {
+          setMode('html');
           setBlocks(blocksFromHtml(d.content));
         }
         setSuccessMsg('Post loaded. Review it, then publish.');
@@ -81,6 +85,10 @@ const WritePage = () => {
   };
 
   const handleSubmit = async (status = 'published') => {
+    if (searchParams.has('edit') && !editId) {
+      setErrorMsg('Wait for the original article to load before updating.');
+      return;
+    }
     const html = mode === 'easy' ? blocksToHtml(blocks) : formData.content;
     if (!formData.title.trim()) {
       setErrorMsg('Please enter an article title');
@@ -139,7 +147,7 @@ const WritePage = () => {
           title="Sign in to write"
           action={
             <div className="write-gate__actions">
-              <Button variant="primary" onClick={() => navigate('/login')}>Sign in as writer</Button>
+              <Button variant="primary" onClick={() => navigate('/login', { state: { edition } })}>Sign in as writer</Button>
               <Button variant="outline" onClick={() => navigate('/register')}>Apply as writer</Button>
             </div>
           }
@@ -149,6 +157,8 @@ const WritePage = () => {
       </div>
     );
   }
+
+  if (edition && isWriter && user?.username === 'sairanjan') return <EditorialRelease />;
 
   return (
     <>

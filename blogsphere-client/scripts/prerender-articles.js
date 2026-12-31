@@ -113,6 +113,7 @@ const headTags = (a, site) => {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}"/>`,
     `<link rel="canonical" href="${esc(pageUrl)}"/>`,
+    '<meta name="robots" content="max-image-preview:large"/>',
     '<meta property="og:type" content="article"/>',
     `<meta property="og:site_name" content="${SITE_NAME}"/>`,
     `<meta property="og:title" content="${esc(a.seoTitle || a.title)}"/>`,
