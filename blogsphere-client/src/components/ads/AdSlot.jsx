@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getAdsenseClient, loadAdSenseScript } from '../../config/ads';
 import './AdSlot.css';
 
@@ -12,7 +12,14 @@ import './AdSlot.css';
 const AdSlot = ({ slot, format = 'auto', layout, className = '', style }) => {
   const insRef = useRef(null);
   const client = getAdsenseClient();
-  const enabled = Boolean(client && slot);
+  const [permitted, setPermitted] = useState(window.bsmAdsAllowed === true);
+  useEffect(() => {
+    const onChange = () => setPermitted(window.bsmAdsAllowed === true);
+    window.addEventListener('bsm-ad-choice', onChange);
+    onChange();
+    return () => window.removeEventListener('bsm-ad-choice', onChange);
+  }, []);
+  const enabled = Boolean(permitted && client && slot);
 
   useEffect(() => {
     if (!enabled) return;

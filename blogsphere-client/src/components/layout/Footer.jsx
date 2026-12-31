@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LuTwitter, LuInstagram, LuLinkedin, LuMail } from 'react-icons/lu';
 import brand from '../../config/brand';
 import BrandMark, { BrandName, homeLabel } from './BrandMark';
+import { managePrivacy } from '../ads/AdSenseHead';
 import './Footer.css';
 
 const FOOTER_LINKS = {
@@ -21,6 +22,7 @@ const FOOTER_LINKS = {
     { label: 'Advertising disclosure', to: '/advertising-disclosure' },
   ],
   Company: [
+    { label: 'Editorial standards', to: '/editorial-policy' },
     { label: 'About',            to: '/about' },
     { label: 'About the author', to: '/about#author' },
     { label: 'Contact',          to: '/contact' },
@@ -83,6 +85,7 @@ const Footer = () => (
         <p className="footer__copyright">
           © {new Date().getFullYear()} <BrandName />. All rights reserved.
         </p>
+        <button className="footer__link privacy-manage" onClick={managePrivacy}>Privacy choices</button>
         <p className="footer__disclaimer">
           Advertising earnings displayed are estimates only. Actual payouts depend on finalized provider reports and platform policy. <BrandName /> operates the publisher account; revenue sharing is a platform policy, not a Google or Meta guarantee.
         </p>

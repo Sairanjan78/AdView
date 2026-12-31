@@ -19,6 +19,7 @@ const srcDir = path.join(root, 'src');
 const buildDir = path.join(root, 'build');
 
 const PAGES = [
+  { route: '/editorial-policy', file: 'pages/legal/EditorialPage.jsx' },
   { route: '/about', file: 'pages/public/AboutPage.jsx' },
   { route: '/contact', file: 'pages/legal/ContactPage.jsx' },
   { route: '/privacy-policy', file: 'pages/legal/PrivacyPolicyPage.jsx' },

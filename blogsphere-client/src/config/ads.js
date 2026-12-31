@@ -32,7 +32,8 @@ const SCRIPT_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.
 
 /** Adds adsbygoogle.js to <head> once per page load (no-op when ads are disabled). */
 export function loadAdSenseScript() {
-  const client = getAdsenseClient();
+  if (typeof window === 'undefined' || window.bsmAdsAllowed !== true) return;
+  const client = getAdsenseClient() || document.querySelector('meta[name="google-adsense-account"]')?.content;
   if (!client || typeof document === 'undefined') return;
   if (document.querySelector(`script[src^="${SCRIPT_SRC}"]`)) return;
   const script = document.createElement('script');

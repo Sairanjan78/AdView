@@ -11,8 +11,20 @@ function nativeText(text) {
   return <bdi className="notranslate" {...localText}>{text}</bdi>;
 }
 
+let titles = {};
+export async function loadTitles() {
+  if (locale === 'en') return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch('/editions/' + locale + '/titles.json', { signal: controller.signal });
+    if (response.ok) titles = await response.json();
+  } catch { /* The bundled dictionary can still render key headlines offline. */ }
+  finally { clearTimeout(timer); }
+}
+
 export function storyText(source) {
-  const translated = translations[source]?.[locale];
+  const translated = translations[source]?.[locale] || titles[source];
   return translated ? nativeText(translated) : source;
 }
 

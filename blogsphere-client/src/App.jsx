@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { LANGUAGES } from './i18n/languages';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
@@ -14,6 +15,7 @@ import { LuLoaderCircle, LuArrowLeft } from 'react-icons/lu';
 import './styles/index.css';
 
 // Lazy-load pages for code splitting
+const EditorialPage = lazy(() => import('./pages/legal/EditorialPage'));
 const HomePage            = lazy(() => import('./pages/public/HomePage'));
 const ExplorePage         = lazy(() => import('./pages/public/ExplorePage'));
 const TrendingPage        = lazy(() => import('./pages/public/TrendingPage'));
@@ -77,6 +79,8 @@ function App() {
                   <Route path="/categories"          element={<CategoriesPage />} />
                   <Route path="/categories/:slug"    element={<ExplorePage />} />
                   <Route path="/search"              element={<SearchPage />} />
+                  {LANGUAGES.filter(([lang]) => lang !== 'en').map(([lang]) =>
+                    <Route key={lang} path={'/' + lang + '/article/:slug'} element={<ArticleDetailPage />} />)}
                   <Route path="/article/:slug"       element={<ArticleDetailPage />} />
                   <Route path="/writer/:username"    element={<WriterProfilePage />} />
                   <Route path="/about"               element={<AboutPage />} />
@@ -84,6 +88,7 @@ function App() {
                   <Route path="/settings/profile"    element={<ProfileSettingsPage />} />
 
                   {/* Policy & contact pages (required for Google AdSense review) */}
+                  <Route path="/editorial-policy" element={<EditorialPage />} />
                   <Route path="/contact"             element={<ContactPage />} />
                   <Route path="/privacy-policy"      element={<PrivacyPolicyPage />} />
                   <Route path="/privacy"             element={<Navigate to="/privacy-policy" replace />} />

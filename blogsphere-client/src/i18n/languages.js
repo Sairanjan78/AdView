@@ -43,7 +43,18 @@ export function readLang() {
 }
 
 // Language changes reload the page. Read once, before the widget can change its cookie.
-export const locale = readLang();
+const prefix = typeof window !== 'undefined' && window.location.pathname.match(/^\/([^/]+)\/article\//)?.[1];
+export const locale = LANGUAGES.find(([code]) => code === prefix)?.[0] || readLang();
+
+export function switchLanguage(code) {
+  if (!LANGUAGES.some(([key]) => key === code)) return;
+  const saved = saveLanguage(code);
+  const { pathname, search, hash } = window.location;
+  const article = pathname.match(/^(?:\/[^/]+)?(\/article\/[^/]+)\/?$/);
+  if (article) {
+    window.location.assign((code === 'en' ? '' : '/' + code) + article[1] + search + hash);
+  } else if (saved) window.location.reload();
+}
 export const language = languages[locale];
 export const localText = { lang: locale, translate: 'no', dir: language.rtl ? 'rtl' : 'ltr' };
 
@@ -56,15 +67,17 @@ export function saveLanguage(code) {
       const scope = domain ? `; Domain=${domain}` : '';
       document.cookie = `googtrans=; Max-Age=0; Path=/${scope}`;
     }
-    if (code !== 'en') document.cookie = `googtrans=/en/${code}; Path=/; SameSite=Lax`;
+    if (code !== 'en') document.cookie = `googtrans=/en/${code}; Path=/; Max-Age=31536000; SameSite=Lax`;
     return readLang() === code;
   } catch { return false; }
 }
 
 export function applyLanguageFont() {
+  if (prefix && prefix === locale && readLang() !== locale) saveLanguage(locale);
   if (locale === 'en') return;
   const root = document.documentElement;
   root.dataset.locale = locale;
+  root.lang = locale;
   // Only fetch the font for this language. Local fonts continue to work offline.
   const family = `Noto Sans ${language.script}`;
   root.style.setProperty('--script-sans', `"${family}"`);

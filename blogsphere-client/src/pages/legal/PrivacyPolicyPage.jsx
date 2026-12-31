@@ -10,7 +10,7 @@ const ext = (href, label) => (
 
 const PrivacyPolicyPage = () => (
   <LegalPage
-    title="Privacy Policy"
+    title="Privacy Policy" lastUpdated="31 December 2026"
     intro={`How ${brand.name} collects, uses and protects your information, including how advertising cookies work on this site.`}
     sections={[
       {
@@ -95,9 +95,9 @@ const PrivacyPolicyPage = () => (
               <li>Block or delete cookies in your browser settings.</li>
             </ul>
             <p>
-              If you opt out you will still see ads, but they will be less relevant to you. Where required by law
-              (for example in the EEA, UK and Switzerland) we ask for your consent before personalised ads are
-              shown, using a consent message provided through Google.
+              We keep optional analytics and advertising off until you choose them. We use a country-based
+              rule at the edge to disable advertising in the EEA, UK and Switzerland and when location is
+              unknown. The site receives only the eligibility result. You can change your choice in the footer.
             </p>
           </>
         ),

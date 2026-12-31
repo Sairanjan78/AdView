@@ -28,15 +28,22 @@ import './HomePage.css';
 const shortNames = { food: 'Food', arts: 'Culture', health: 'Health' };
 const toArticles = res => (res?.data?.articles || []).map(normalizeArticle);
 
+const initial = (() => {
+  try {
+    const cards = JSON.parse(document.getElementById('__FIRST_STORIES__').textContent);
+    return Object.fromEntries(Object.entries(cards).map(([key, list]) => [key, list.map(normalizeArticle)]));
+  } catch { return {}; }
+})();
+
 const HomePage = () => {
   const { isWriter } = useAuth();
   const { menu: categories } = useCategories();
   const { data: featured, loading: featuredLoading } =
-    useApi(() => articleApi.getFeatured({ limit: 3 }).then(toArticles));
+    useApi(() => articleApi.getFeatured({ limit: 3 }).then(toArticles), [], initial.featured);
   const { data: trending, loading: trendingLoading } =
-    useApi(() => articleApi.getTrending({ limit: 5 }).then(toArticles));
+    useApi(() => articleApi.getTrending({ limit: 5 }).then(toArticles), [], initial.trending);
   const { data: latest, loading: latestLoading, error: latestError } =
-    useApi(() => articleApi.getArticles({ limit: 9 }).then(toArticles));
+    useApi(() => articleApi.getArticles({ limit: 9 }).then(toArticles), [], initial.latest);
   const { data: writers } = useApi(() =>
     writerApi.getWriters({ limit: 4 }).then(res => (res?.data?.writers || []).map(normalizeWriter))
   );

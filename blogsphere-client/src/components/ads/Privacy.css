@@ -1,0 +1,8 @@
+.privacy-choice { position: fixed; inset-inline: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); margin: auto; max-width: 36rem; padding: 1rem 1.2rem; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); box-shadow: 0 8px 36px #16161128; border-radius: 16px; z-index: 1200; font-size: 0.94rem; max-height: 75vh; overflow: auto; }
+.privacy-choice p { font-size: .88rem; margin: .35rem 0 .8rem; line-height: 1.45; }
+.privacy-choice a, .privacy-manage { color: inherit; text-decoration: underline; }
+.privacy-choice > div { display: flex; gap: .4rem; flex-wrap: wrap; }
+.privacy-choice button { font-weight: 600; padding: .48rem .6rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-base); color: inherit; flex: 1 0 auto; min-height: 44px; }
+.privacy-choice button:hover { background: var(--surface-sunken); }
+.privacy-options label { display: flex; gap: .4rem; margin-bottom: 1rem; align-items: center; padding-inline-end: 1rem; }
+@media print { .privacy-choice { display: none; } }

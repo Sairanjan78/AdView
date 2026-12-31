@@ -15,6 +15,7 @@ afterEach(() => {
   delete process.env.REACT_APP_ADSENSE_CLIENT;
   document.head.querySelectorAll(SCRIPT).forEach(s => s.remove());
   delete window.adsbygoogle;
+  delete window.bsmAdsAllowed;
 });
 
 test('renders nothing and loads no script when REACT_APP_ADSENSE_CLIENT is not set', () => {
@@ -34,6 +35,7 @@ test('renders nothing for an invalid publisher id', () => {
 
 test('renders an AdSense unit and loads adsbygoogle.js once when configured', () => {
   const Ad = loadAdSlot({ REACT_APP_ADSENSE_CLIENT: 'ca-pub-1234567890123456' });
+  window.bsmAdsAllowed = true;
   const { container } = render(
     <>
       <Ad slot="1111111111" />

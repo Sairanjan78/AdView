@@ -21,3 +21,8 @@
 }
 :root[data-theme="dark"] .health-disclaimer__icon { color: #ff9fbe; }
 :root[data-theme="reading"] .health-disclaimer { background: #f9e4d7; }
+
+.source-check { margin-block: 1.75rem; font-size: .97rem; line-height: 1.65; color: var(--text-secondary); }
+.source-check > div { padding-inline-start: 1rem; margin-block: 1rem; border-inline-start: 3px solid var(--accent); }
+.source-check a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.source-check .source-date { font-size:.85rem; margin-top:.4rem; }

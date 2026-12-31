@@ -12,6 +12,7 @@
  *   sleeping API never leaves crawlers with an empty page or a 503 sitemap.
  * Humans get the normal React app untouched.
  */
+import extras from '../src/utils/articleExtras.js';
 import coverDescriptions from '../src/config/coverDescriptions.json';
 
 const DEFAULT_API = 'https://blogsphere-api-odr7.onrender.com/api/v1';
@@ -36,7 +37,7 @@ const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|facebot|embedly|quora l
 // Routes the React app knows (keep in sync with src/App.jsx). Anything else is a 404.
 const KNOWN_ROUTES = new Set([
   '/', '/explore', '/trending', '/latest', '/categories', '/search', '/about', '/write', '/settings/profile',
-  '/contact', '/privacy-policy', '/terms', '/cookie-policy', '/advertising-disclosure', '/writer-monetization-policy',
+  '/editorial-policy', '/contact', '/privacy-policy', '/terms', '/cookie-policy', '/advertising-disclosure', '/writer-monetization-policy',
   '/register', '/login', '/forgot-password', '/reset-password',
 ]);
 const KNOWN_PATTERNS = [/^\/article\/[^/]+$/, /^\/categories\/[^/]+$/, /^\/writer\/[^/]+$/, /^\/reset-password\/[^/]+$/];
@@ -279,6 +280,7 @@ const renderArticle = async (html, slug, ctx) => {
           keywords: (a.tags || []).length ? a.tags.join(', ') : undefined,
           wordCount: wordCount(a.content),
         },
+        ...extras.recipeGraph(a, pageUrl),
         breadcrumbLd([...crumbs, { name: a.title, url: pageUrl }]),
       ],
     },
@@ -296,7 +298,7 @@ const renderArticle = async (html, slug, ctx) => {
       `<p>${byline}${published ? ` · <time datetime="${esc(published)}">${esc(new Date(published).toDateString())}</time>` : ''}</p>`,
       a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(coverDescriptions[a.coverImage] || a.title)}">` : '',
       '</header>',
-      safeHtml(a.content),
+      extras.responsiveBody(safeHtml(a.content)),
       '</article>',
       related.length ? `<aside><h2>Related articles</h2>${articleList(related)}</aside>` : '',
       '</main>',
@@ -396,10 +398,21 @@ export async function onRequest(context) {
     return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
   }
 
+  if (url.pathname === '/privacy-region') {
+    // Only a policy flag is returned. Do not store or expose the visitor's location.
+    const country = request.cf?.country;
+    const restricted = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB UK CH AX GF GP MQ RE YT MF GG IM JE XX T1'.split(' ');
+    const allowSiteAds = /^[A-Z]{2}$/.test(country || '') && !restricted.includes(country);
+    return Response.json({ allowSiteAds }, { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } });
+  }
+
   if (PROXIED[url.pathname]) {
     const res = await cachedFetch(`${new URL(API).origin}${url.pathname}`, { timeout: 20000, ctx: context });
     if (res && res.status === 200) {
-      return new Response(res.text, {
+      const xml = url.pathname === '/sitemap.xml' && !res.text.includes('/editorial-policy</loc>')
+        ? res.text.replace('</urlset>', '<url><loc>' + SITE + '/editorial-policy</loc></url></urlset>')
+        : res.text;
+      return new Response(xml, {
         headers: { 'content-type': PROXIED[url.pathname], 'cache-control': `public, max-age=${FRESH_SECONDS}` },
       });
     }
@@ -422,6 +435,13 @@ export async function onRequest(context) {
   const accept = request.headers.get('accept') || '';
   const isBot = BOTS.test(ua);
   const wantsHtml = !accept || /text\/html|\*\/\*/.test(accept);
+
+  if (/^\/(or|hi|bn|te|ta|mr|gu|kn|ml|pa|as|ur|ne|sa|mai|kok|doi|mni-Mtei|sd)\/article\/[a-z0-9-]+$/.test(path)) {
+    const response = await next();
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, follow');
+    return new Response(response.body, { status: response.status, headers });
+  }
 
   // Unknown routes: 404 + noindex for everyone (files with an extension, e.g. a
   // google-site-verification .html file, are left to the static server)
