@@ -28,7 +28,7 @@ const SITE_ALT_NAMES = ['Blog Sphere Mag', 'BlogSphereMag', 'blogspheremag.com']
 const HOME_TITLE = 'BlogSphere Mag: Odisha and Indian Food, Culture and Herbs';
 const HOME_DESCRIPTION = 'Sourced guides to Odisha and Indian food, festivals, arts and culture, and traditional herbal plants, written by a named author and updated when facts change.';
 const FOUNDER = { username: 'sairanjan', sameAs: ['https://www.linkedin.com/in/sairanjan-biswal/'] };
-const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|facebot|embedly|quora link preview|outbrain|pinterest|vkshare|whatsapp|telegram|discord|slack|linkedin|skype|nuzzel|redditbot|applebot|yandex|baiduspider|duckduck|bingpreview|semrush|ahrefs|chatgpt|gptbot|oai-searchbot|perplexity|claude|anthropic|cohere|google-extended|googleother|bytespider|meta-externalagent|amazonbot|ccbot|petalbot|mojeek|mediapartners|inspectiontool|storebot|google-safety/i;
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|facebot|embedly|quora link preview|outbrain|pinterest|vkshare|whatsapp|telegram|discord|slack|linkedin|skype|nuzzel|redditbot|applebot|yandex|baiduspider|duckduck|bingpreview|semrush|ahrefs|chatgpt|gptbot|oai-searchbot|perplexity|claude|anthropic|cohere|google-extended|googleother|bytespider|meta-externalagent|amazonbot|ccbot|petalbot|mojeek|mediapartners|google-display-ads-bot|inspectiontool|storebot|google-safety/i;
 
 // Routes the React app knows (keep in sync with src/App.jsx). Anything else is a 404.
 const KNOWN_ROUTES = new Set([
