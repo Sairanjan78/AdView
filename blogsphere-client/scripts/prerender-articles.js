@@ -11,6 +11,8 @@
  * Called from scripts/postbuild-seo.js. Can also be run on its own: node scripts/prerender-articles.js
  */
 const fs = require('fs');
+const coverDescriptions = require('../src/config/coverDescriptions.json');
+const coverAlt = a => coverDescriptions[a.coverImage] || a.title;
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
@@ -120,6 +122,8 @@ const headTags = (a, site) => {
     `<meta property="og:description" content="${esc(description)}"/>`,
     `<meta property="og:url" content="${esc(pageUrl)}"/>`,
     a.coverImage ? `<meta property="og:image" content="${esc(a.coverImage)}"/>` : '',
+    a.coverImage ? `<meta property="og:image:alt" content="${esc(coverAlt(a))}"/>` : '',
+    a.coverImage ? `<meta name="twitter:image:alt" content="${esc(coverAlt(a))}"/>` : '',
     published ? `<meta property="article:published_time" content="${published}"/>` : '',
     modified ? `<meta property="article:modified_time" content="${modified}"/>` : '',
     `<meta name="twitter:card" content="${a.coverImage ? 'summary_large_image' : 'summary'}"/>`,
@@ -159,7 +163,7 @@ const bodyHtml = (a) => {
     `<h1>${esc(a.title)}</h1>`,
     a.excerpt ? `<p>${esc(a.excerpt)}</p>` : '',
     `<p>${byline}${dates ? ` · ${dates}` : ''}</p>`,
-    a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(a.title)}" width="1600" height="900">` : '',
+    a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(coverAlt(a))}" width="1600" height="900">` : '',
     '</header>',
     safeHtml(a.content),
     '</article></main>',

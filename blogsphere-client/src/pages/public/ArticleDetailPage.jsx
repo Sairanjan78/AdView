@@ -10,6 +10,7 @@ import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import CategoryIcon from '../../components/ui/CategoryIcon';
+import coverDescriptions from '../../config/coverDescriptions.json';
 import CoverImage from '../../components/ui/CoverImage';
 import HealthDisclaimer from '../../components/article/HealthDisclaimer';
 import { authorBio, isFounder } from '../../utils/authorBio';
@@ -201,6 +202,7 @@ const ArticleDetailPage = () => {
   const [introHtml, restHtml] = splitAfterIntro(articleBody);
   const faqSchema = extractFaq(articleBody);
   const wordCount = String(content || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const coverAlt = coverDescriptions[cover] || title;
   const authorSameAs = authorProfiles(author);
 
   return (
@@ -210,6 +212,7 @@ const ArticleDetailPage = () => {
         description={excerpt}
         path={`/article/${article.slug}`}
         image={cover || undefined}
+        imageAlt={cover ? coverAlt : undefined}
         type="article"
         article={{
           publishedTime: new Date(publishedAt).toISOString(),
@@ -289,7 +292,7 @@ const ArticleDetailPage = () => {
 
         {cover && (
           <figure className="article-detail__cover container container--wide">
-            <CoverImage src={cover} alt={title} width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" />
+            <CoverImage src={cover} alt={coverAlt} width={1600} height={900} loading="eager" fetchPriority="high" decoding="async" />
           </figure>
         )}
 

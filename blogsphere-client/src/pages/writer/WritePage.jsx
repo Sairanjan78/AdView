@@ -10,12 +10,11 @@ import { articleApi } from '../../services/api';
 import useCategories from '../../hooks/useCategories';
 import BlockEditor from './BlockEditor';
 import { TEMPLATES, blocksToHtml, blocksFromHtml } from './articleBlocks';
-import EditorialRelease from './EditorialRelease';
 import './WritePage.css';
 
 const WritePage = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, user, isWriter } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { categories: CATEGORIES } = useCategories();
 
   const [formData, setFormData] = useState({
@@ -33,7 +32,6 @@ const WritePage = () => {
   const [searchParams] = useSearchParams();
   const [target, setTarget] = useState(null);
   const editId = target?.slug === searchParams.get('edit') ? target.id : null;
-  const edition = searchParams.get('collection') === '2027';
   const [mode, setMode] = useState('easy');
   const [blocks, setBlocks] = useState([]);
   const [preview, setPreview] = useState(false);
@@ -147,7 +145,7 @@ const WritePage = () => {
           title="Sign in to write"
           action={
             <div className="write-gate__actions">
-              <Button variant="primary" onClick={() => navigate('/login', { state: { edition } })}>Sign in as writer</Button>
+              <Button variant="primary" onClick={() => navigate('/login')}>Sign in as writer</Button>
               <Button variant="outline" onClick={() => navigate('/register')}>Apply as writer</Button>
             </div>
           }
@@ -157,8 +155,6 @@ const WritePage = () => {
       </div>
     );
   }
-
-  if (edition && isWriter && user?.username === 'sairanjan') return <EditorialRelease />;
 
   return (
     <>
