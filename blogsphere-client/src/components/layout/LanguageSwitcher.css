@@ -76,3 +76,13 @@ body { top: 0 !important; }
 @media (max-width: 480px) {
   :root[data-locale] .navbar .brand-mark__name { font-size: .98rem; }
 }
+
+/* Allow longer translations to wrap on narrow screens. */
+:root[data-locale] :is(.spotlight__body, .article-card__body, .article-detail__header) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-locale] .spotlight__kicker a {
+  letter-spacing: normal;
+  line-height: 1.5;
+}

@@ -1,3 +1,4 @@
+import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import { BrandName } from '../../components/layout/BrandMark';
 import { localText } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
@@ -17,7 +18,7 @@ import AdSlot from '../../components/ads/AdSlot';
 import { AD_SLOTS } from '../../config/ads';
 import { articleApi, writerApi } from '../../services/api';
 import { normalizeArticle, normalizeWriter } from '../../utils/normalizeArticle';
-import { formatPublished, toIsoDate } from '../../utils/format';
+import { toIsoDate } from '../../utils/format';
 import useApi from '../../hooks/useApi';
 import useCategories from '../../hooks/useCategories';
 import { useAuth } from '../../context/AuthContext';
@@ -76,15 +77,15 @@ const HomePage = () => {
 
       <div className="container edition">
         <nav className="edition__topics" id="categories" aria-label="Browse categories">
-          <span>In this magazine</span>
+          <span>{storyText('In this magazine')}</span>
           {categories.map(cat => (
             <Link key={cat.slug} to={`/categories/${cat.slug}`}>
               <CategoryIcon icon={cat.icon} size={16} />
-              <b className="topic-full">{cat.name}</b>
-              <b className="topic-short">{shortNames[cat.slug] || cat.name}</b>
+              <b className="topic-full">{storyText(cat.name)}</b>
+              <b className="topic-short">{storyText(shortNames[cat.slug] || cat.name)}</b>
             </Link>
           ))}
-          <Link to="/about" className="edition__about">About us <LuArrowRight aria-hidden="true" /></Link>
+          <Link to="/about" className="edition__about">{storyText('About us')} <LuArrowRight aria-hidden="true" /></Link>
         </nav>
         {leadLoading && <div aria-label="Loading featured article" className="edition__loading skeleton" />}
         {lead && (
@@ -92,14 +93,14 @@ const HomePage = () => {
             <div key={lead.slug} className="spotlight__body" aria-live="polite" aria-atomic="true">
               <div className="spotlight__kicker">
                 <span className="notranslate" {...localText}>{ui.featured}</span>
-                <Link to={`/categories/${lead.category.slug}`}>{lead.category.name}</Link>
+                <Link to={`/categories/${lead.category.slug}`}>{storyText(lead.category.name)}</Link>
               </div>
-              <h1><Link to={`/article/${lead.slug}`}>{lead.title}</Link></h1>
-              <p>{lead.excerpt}</p>
+              <h1><Link to={`/article/${lead.slug}`}>{storyText(lead.title)}</Link></h1>
+              <p>{storyText(lead.excerpt)}</p>
               <div className="spotlight__by">
-                <Link to={`/writer/${lead.author.username}`}>{lead.author.name}</Link>
-                <time dateTime={toIsoDate(lead.publishedAt)}>{formatPublished(lead.publishedAt)}</time>
-                <span>{lead.readTime} min read</span>
+                <Link to={`/writer/${lead.author.username}`}>{storyText(lead.author.name)}</Link>
+                <time dateTime={toIsoDate(lead.publishedAt)}>{storyDate(lead.publishedAt)}</time>
+                <span>{readDuration(lead.readTime)}</span>
               </div>
               <Link className="spotlight__read notranslate" {...localText} to={`/article/${lead.slug}`}>
                 {ui.read} <LuArrowRight aria-hidden="true" size={18} />
@@ -153,7 +154,7 @@ const HomePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title notranslate" {...localText} id="more-title">{ui.latest}</h2>
-                  <Link to="/latest" className="section-link">View all stories <LuArrowRight size={14} aria-hidden="true" /></Link>
+                  <Link to="/latest" className="section-link">{storyText('View all stories')} <LuArrowRight size={14} aria-hidden="true" /></Link>
                 </div>
                 {latestLoading && moreStories.length === 0 ? (
                   <div className="grid-3" aria-hidden="true">
@@ -179,7 +180,7 @@ const HomePage = () => {
                     <LuTrendingUp className="section-title-icon" size={22} aria-hidden="true" />
                     {ui.popular}
                   </h2>
-                  <Link to="/trending" className="section-link">See all <LuArrowRight size={13} aria-hidden="true" /></Link>
+                  <Link to="/trending" className="section-link">{storyText('See all')} <LuArrowRight size={13} aria-hidden="true" /></Link>
                 </div>
                 {trendingLoading && trendingList.length === 0 ? (
                   <ol className="trending-list" aria-hidden="true">
@@ -200,7 +201,7 @@ const HomePage = () => {
                     <LuNewspaper className="section-title-icon" size={22} aria-hidden="true" />
                     {ui.more}
                   </h2>
-                  <Link to="/latest" className="section-link">See all <LuArrowRight size={13} aria-hidden="true" /></Link>
+                  <Link to="/latest" className="section-link">{storyText('See all')} <LuArrowRight size={13} aria-hidden="true" /></Link>
                 </div>
                 <div className="latest-list" aria-hidden={latestLoading && latestList.length === 0 ? 'true' : undefined}>
                   {latestLoading && latestList.length === 0
@@ -319,15 +320,15 @@ const TrendingItem = ({ article, rank }) => (
     <span className="trending-item__rank" aria-hidden="true">{rank}</span>
     <div className="trending-item__body">
       <Link to={`/categories/${article.category.slug}`} className="kicker" style={{ '--cat-color': article.category.color }}>
-        <CategoryIcon icon={article.category.icon} size={13} /> {article.category.name}
+        <CategoryIcon icon={article.category.icon} size={13} /> {storyText(article.category.name)}
       </Link>
       <h3 className="trending-item__title">
-        <Link to={`/article/${article.slug}`}>{article.title}</Link>
+        <Link to={`/article/${article.slug}`}>{storyText(article.title)}</Link>
       </h3>
       <div className="trending-item__meta">
-        <span>{article.author.name}</span>
+        <span>{storyText(article.author.name)}</span>
         <span aria-hidden="true">·</span>
-        <span>{article.readTime} min read</span>
+        <span>{readDuration(article.readTime)}</span>
       </div>
     </div>
   </li>
@@ -340,13 +341,13 @@ const LatestItem = ({ article }) => (
     </Link>
     <div className="latest-item__body">
       <Link to={`/categories/${article.category.slug}`} className="kicker" style={{ '--cat-color': article.category.color }}>
-        <CategoryIcon icon={article.category.icon} size={13} /> {article.category.name}
+        <CategoryIcon icon={article.category.icon} size={13} /> {storyText(article.category.name)}
       </Link>
       <h3 className="latest-item__title line-clamp-2">
-        <Link to={`/article/${article.slug}`}>{article.title}</Link>
+        <Link to={`/article/${article.slug}`}>{storyText(article.title)}</Link>
       </h3>
       <time className="latest-item__time" dateTime={toIsoDate(article.publishedAt)}>
-        {formatPublished(article.publishedAt)}
+        {storyDate(article.publishedAt)}
       </time>
     </div>
   </div>
@@ -355,7 +356,7 @@ const LatestItem = ({ article }) => (
 const WriterCard = ({ author }) => (
   <Link to={`/writer/${author.username}`} className="writer-card glass-card">
     <Avatar src={author.avatar} name={author.name} size="lg" verified={author.verified} />
-    <span className="writer-card__name">{author.name}</span>
+    <span className="writer-card__name">{storyText(author.name)}</span>
     {author.bio && <span className="writer-card__bio line-clamp-2">{author.bio}</span>}
     <span className="writer-card__count">
       {author.articles} article{author.articles !== 1 ? 's' : ''}
