@@ -20,7 +20,6 @@ const LoginPage = () => {
   const [errorMsg, setErrorMsg] = useState('');
   // e.g. "Your password has been updated" after a reset
   const notice = location.state?.notice;
-  const destination = location.state?.edition ? '/write?collection=2027' : '/';
 
   // Google's button calls back later, so read "remember me" from a ref at that moment
   const rememberRef = useRef(form.remember);
@@ -37,13 +36,13 @@ const LoginPage = () => {
     setErrorMsg('');
     try {
       await loginWithGoogle(credential, rememberRef.current);
-      navigate(destination);
+      navigate('/');
     } catch (err) {
       setErrorMsg(err.message || 'Google sign-in failed. Please try again.');
     } finally {
       setGoogleLoading(false);
     }
-  }, [loginWithGoogle, navigate, destination]);
+  }, [loginWithGoogle, navigate]);
 
   const handleSubmit = async e => {
     e.preventDefault();
@@ -52,7 +51,7 @@ const LoginPage = () => {
 
     try {
       await login(form.email.trim(), form.password, form.remember);
-      navigate(destination);
+      navigate('/');
     } catch (err) {
       setErrorMsg(err.message || 'Login failed. Please check your credentials.');
     } finally {

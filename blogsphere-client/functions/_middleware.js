@@ -7,15 +7,18 @@
  * - Crawlers that don't run JavaScript get prerendered HTML for /, /article/:slug,
  *   /categories/:slug and /writer/:username. About, Contact and the policy pages are prerendered
  *   at build time (scripts/prerender-static.js) and served as static files.
- * - API responses are cached at the edge (Cache API): a fresh copy is used for an hour, after that
+ * - API responses are cached at the edge (Cache API): a fresh copy is used for two minutes, after that
  *   the last good copy is served at once while a new one is fetched in the background, so a
  *   sleeping API never leaves crawlers with an empty page or a 503 sitemap.
  * Humans get the normal React app untouched.
  */
+import coverDescriptions from '../src/config/coverDescriptions.json';
+
 const DEFAULT_API = 'https://blogsphere-api-odr7.onrender.com/api/v1';
 const DEFAULT_SITE = 'https://blogspheremag.com';
 let API = DEFAULT_API;
 let SITE = DEFAULT_SITE;
+
 const STATIC = /^\/static\/|\.(js|css|png|svg|ico|json|txt|xml|jpg|jpeg|gif|webp|avif|map|woff2?)$/i;
 const PROXIED = { '/sitemap.xml': 'application/xml; charset=utf-8', '/llms.txt': 'text/plain; charset=utf-8' };
 
@@ -127,7 +130,7 @@ const getJson = async (path, ctx) => {
   }
 };
 
-const setHead = (html, { title, description, url, image, type = 'website', jsonLd, robots }) => {
+const setHead = (html, { title, description, url, image, imageAlt, type = 'website', jsonLd, robots }) => {
   const tags = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}">`,
@@ -139,6 +142,9 @@ const setHead = (html, { title, description, url, image, type = 'website', jsonL
     `<meta property="og:description" content="${esc(description)}">`,
     url ? `<meta property="og:url" content="${esc(url)}">` : '',
     image ? `<meta property="og:image" content="${esc(image)}">` : '',
+    imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}">` : '',
+    image ? `<meta name="twitter:image" content="${esc(image)}">` : '',
+    imageAlt ? `<meta name="twitter:image:alt" content="${esc(imageAlt)}">` : '',
     `<meta name="twitter:card" content="summary_large_image">`,
     jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ].join('');
@@ -246,6 +252,7 @@ const renderArticle = async (html, slug, ctx) => {
     description,
     url: pageUrl,
     image: shareImage(a.coverImage),
+    imageAlt: a.coverImage ? coverDescriptions[a.coverImage] || a.title : undefined,
     type: 'article',
     robots: 'max-image-preview:large',
     jsonLd: {
@@ -287,7 +294,7 @@ const renderArticle = async (html, slug, ctx) => {
       `<h1>${esc(a.title)}</h1>`,
       a.excerpt ? `<p>${esc(a.excerpt)}</p>` : '',
       `<p>${byline}${published ? ` · <time datetime="${esc(published)}">${esc(new Date(published).toDateString())}</time>` : ''}</p>`,
-      a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(a.title)}">` : '',
+      a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(coverDescriptions[a.coverImage] || a.title)}">` : '',
       '</header>',
       safeHtml(a.content),
       '</article>',
@@ -393,7 +400,7 @@ export async function onRequest(context) {
     const res = await cachedFetch(`${new URL(API).origin}${url.pathname}`, { timeout: 20000, ctx: context });
     if (res && res.status === 200) {
       return new Response(res.text, {
-        headers: { 'content-type': PROXIED[url.pathname], 'cache-control': 'public, max-age=3600' },
+        headers: { 'content-type': PROXIED[url.pathname], 'cache-control': `public, max-age=${FRESH_SECONDS}` },
       });
     }
     return new Response('Temporarily unavailable', { status: 503, headers: { 'retry-after': '120' } });

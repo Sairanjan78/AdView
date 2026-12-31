@@ -46,6 +46,7 @@ const Seo = ({
   description = brand.description,
   path,
   image,
+  imageAlt,
   type = 'website',
   noindex = false,
   article,
@@ -72,11 +73,13 @@ const Seo = ({
       <meta property="og:description" content={desc} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={shareImage} />
+      {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title || fullTitle} />
       <meta name="twitter:description" content={desc} />
       <meta name="twitter:image" content={shareImage} />
+      {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
       {article?.publishedTime && <meta property="article:published_time" content={article.publishedTime} />}
       {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}

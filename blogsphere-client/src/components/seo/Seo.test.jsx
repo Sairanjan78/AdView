@@ -17,11 +17,13 @@ const renderAt = (ui, path = '/article/hello-world') => {
 const meta = (selector) => document.head.querySelector(selector)?.getAttribute('content');
 
 test('sets title, description, canonical and Open Graph tags', async () => {
-  renderAt(<Seo title="Hello World" description="A <b>short</b> description" image="/cover.jpg" type="article" />);
+  renderAt(<Seo title="Hello World" description="A <b>short</b> description" image="/cover.jpg" imageAlt="Basil leaves" type="article" />);
   await waitFor(() => expect(document.title).toBe('Hello World | BlogSphere Mag'));
   expect(meta('meta[name="description"]')).toBe('A short description');
   const canonical = document.head.querySelector('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toBe(`${(process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '')}/article/hello-world`);
+  expect(meta('meta[property="og:image:alt"]')).toBe('Basil leaves');
+  expect(meta('meta[name="twitter:image:alt"]')).toBe('Basil leaves');
   expect(meta('meta[property="og:type"]')).toBe('article');
   expect(meta('meta[property="og:url"]')).toBe(canonical);
   expect(meta('meta[property="og:image"]')).toBe(`${(process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '')}/cover.jpg`);
