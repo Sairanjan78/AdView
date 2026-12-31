@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LuLanguages, LuX } from 'react-icons/lu';
-import { LANGUAGES, saveLanguage, locale } from '../../i18n/languages';
+import { LANGUAGES, switchLanguage, locale } from '../../i18n/languages';
 import './LanguageHint.css';
 
 const KEY = 'bsm_lang_hint_done';
@@ -52,7 +52,7 @@ export default function LanguageHint() {
 
   const translate = (code) => {
     done();
-    if (saveLanguage(code)) window.location.reload();
+    switchLanguage(code);
   };
 
   if (!show) return null;

@@ -1,0 +1,17 @@
+.cooking { border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding: clamp(1rem,4vw,2rem); background: var(--surface); margin-block: 2.2rem; line-height: 1.65; }
+.cooking-heading,.cooking [role=group] { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.cooking-heading { justify-content: space-between; }
+.cooking h2 { font-size: clamp(1.6rem,3vw,2.2rem); }
+.cooking h3 { margin-top: 1rem; }
+.cooking p { color: var(--text-secondary); margin: .6rem 0; }
+.cooking button { border-radius: 30px; border: 1px solid var(--border-strong); padding: .5rem .85rem; color: var(--text-primary); display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+.cooking [aria-pressed=true] { background: var(--accent); color: var(--surface); }
+.cooking ol,.cooking ul { padding-inline-start: 1.45rem; list-style: decimal; }
+.cooking ul { list-style: disc; }
+.cooking li { padding: .24rem 0 .24rem .25rem; }
+@media print {
+  body:has(.cooking) :is(.page-wrapper > :not(main),.article-detail > :not(.article-detail__content),.article-detail__content > :not(.cooking),.cooking button,.privacy-choice,.reading-tools,.reading-progress) { display:none !important; }
+  body:has(.cooking),.cooking,.cooking * { color:black !important; background:white !important; box-shadow:none; }
+  .cooking { margin:0; border:0; padding:0; font-size:11pt; line-height:1.4; }
+  .cooking li { break-inside:avoid; }
+}

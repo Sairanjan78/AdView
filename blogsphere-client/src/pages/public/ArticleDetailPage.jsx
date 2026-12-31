@@ -1,7 +1,8 @@
 import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
-import { localText } from '../../i18n/languages';
+import { useEdition } from '../../i18n/useEdition';
+import { locale, localText, switchLanguage } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   LuEye, LuClock, LuTwitter, LuLinkedin, LuLink, LuCheck, LuArrowLeft, LuFileQuestion, LuLoaderCircle,
@@ -12,7 +13,9 @@ import EmptyState from '../../components/ui/EmptyState';
 import CategoryIcon from '../../components/ui/CategoryIcon';
 import coverDescriptions from '../../config/coverDescriptions.json';
 import CoverImage from '../../components/ui/CoverImage';
-import HealthDisclaimer from '../../components/article/HealthDisclaimer';
+import HealthEvidence from '../../components/article/HealthEvidence';
+import RecipeCard from '../../components/article/RecipeCard';
+import { recipeGraph, recipeFor, responsiveBody } from '../../utils/articleExtras';
 import { authorBio, isFounder } from '../../utils/authorBio';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
@@ -148,7 +151,7 @@ const ArticleDetailPage = () => {
   const { slug } = useParams();
   // On a prerendered article page the HTML already contains this article's data.
   // Seed React with it so the first paint is the full article, not a spinner.
-  const prerenderedArticle = (() => {
+  const prerenderedArticle = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const el = document.getElementById('__PRERENDERED_ARTICLE__');
     if (!el || !slug) return null;
@@ -156,12 +159,13 @@ const ArticleDetailPage = () => {
       const raw = JSON.parse(el.textContent || '');
       return raw && raw.slug === slug ? normalizeArticle(raw) : null;
     } catch { return null; }
-  })();
+  }, [slug]);
   const { data: article, loading, error } = useApi(
     () => articleApi.getArticleBySlug(slug).then(res => normalizeArticle(res?.data?.article)),
     [slug],
     prerenderedArticle
   );
+  const { pending, translated } = useEdition(slug, article);
   // Same-category articles: internal links that build topical clusters
   const { data: related } = useApi(
     article && article.category && article.category.slug
@@ -171,7 +175,7 @@ const ArticleDetailPage = () => {
     [article && article.slug]
   );
 
-  if (loading) {
+  if (loading || pending) {
     return (
       <div className="page-loader" role="status">
         <LuLoaderCircle size={28} aria-hidden="true" />
@@ -198,7 +202,9 @@ const ArticleDetailPage = () => {
   }
 
   const { title, excerpt, content, cover, category, author, publishedAt, readTime, views, tags } = article;
-  const [articleBody, toc] = addHeadingIds(toHtml(content, excerpt));
+  const recipe = recipeFor(article);
+  const textProps = translated ? localText : { lang: 'en', dir: 'ltr', translate: 'no' };
+  const [articleBody, toc] = addHeadingIds(responsiveBody(toHtml(translated || content, excerpt)));
   const [introHtml, restHtml] = splitAfterIntro(articleBody);
   const faqSchema = extractFaq(articleBody);
   const wordCount = String(content || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -208,6 +214,7 @@ const ArticleDetailPage = () => {
   return (
     <>
       <Seo
+        noindex={window.location.pathname.startsWith('/' + locale + '/article/')}
         title={article.seoTitle || title}
         description={excerpt}
         path={`/article/${article.slug}`}
@@ -250,7 +257,7 @@ const ArticleDetailPage = () => {
               { '@type': 'ListItem', position: 2, name: category.name, item: `${brand.url}/categories/${category.slug}` },
               { '@type': 'ListItem', position: 3, name: title, item: `${brand.url}/article/${article.slug}` },
             ],
-          }, ...(faqSchema ? [faqSchema] : [])],
+          }, ...recipeGraph(article, brand.url + '/article/' + article.slug), ...(faqSchema ? [faqSchema] : [])],
         }}
       />
 
@@ -262,6 +269,11 @@ const ArticleDetailPage = () => {
           <h1 className="article-detail__title">{storyText(title)}</h1>
           {excerpt && <p className="article-detail__dek">{storyText(excerpt)}</p>}
 
+          {locale !== 'en' && <aside className="edition-note notranslate" {...localText}>
+            {translated ? <><strong>{storyText('Machine translation')}</strong> · {storyText('Check the English original before relying on medical advice or quantities.')}</>
+              : storyText('This translation is being updated. You can read the English original below.')}
+            {' '}<button type="button" onClick={() => switchLanguage('en')}>{storyText('Read the English original')} (English)</button>
+          </aside>}
           <div className="article-detail__byline">
             <Link to={`/writer/${author.username}`} className="article-detail__author-link">
               <Avatar src={author.avatar} name={author.name} size="md" verified={author.verified} />
@@ -297,25 +309,27 @@ const ArticleDetailPage = () => {
         )}
 
         <div className="article-detail__content container" id="article-content">
+          {recipe && <p className="source-check"><a href="#recipe">Jump to printable recipe</a></p>}
           {toc.length >= 3 && (
-            <nav className="article-toc" aria-label="In this article">
+            <nav className="article-toc notranslate" {...textProps} aria-label="In this article">
               <strong className="article-toc__title notranslate" {...localText}>{ui.contents}</strong>
               <ol>
                 {toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}
               </ol>
             </nav>
           )}
-          {category?.slug === 'health' && <HealthDisclaimer />}
+          {category?.slug === 'health' && <HealthEvidence article={article} />}
           {isAdsEnabled() && AD_SLOTS.articleTop ? (
             <>
-              <div className="article-body" dangerouslySetInnerHTML={{ __html: introHtml }} />
+              <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: introHtml }} />
               <AdSlot key={`top-${article.slug}`} slot={AD_SLOTS.articleTop} />
-              {restHtml && <div className="article-body" dangerouslySetInnerHTML={{ __html: restHtml }} />}
+              {restHtml && <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: restHtml }} />}
             </>
           ) : (
-            <div className="article-body" dangerouslySetInnerHTML={{ __html: articleBody }} />
+            <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: articleBody }} />
           )}
 
+          {recipe && <RecipeCard key={slug} recipe={recipe} />}
           {tags.length > 0 && (
             <ul className="article-detail__tags" aria-label="Tags">
               {tags.map(tag => (
@@ -350,7 +364,7 @@ const ArticleDetailPage = () => {
               <h2 className="article-related__title">More in {storyText(category.name)}</h2>
               <ul>
                 {related.map(a => (
-                  <li key={a.slug}><Link to={`/article/${a.slug}`}>{a.title}</Link></li>
+                  <li key={a.slug}><Link to={`/article/${a.slug}`}>{storyText(a.title)}</Link></li>
                 ))}
               </ul>
             </nav>

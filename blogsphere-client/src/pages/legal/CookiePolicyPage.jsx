@@ -6,7 +6,7 @@ import brand from '../../config/brand';
 const CookiePolicyPage = () => (
   <LegalPage
     title="Cookie Policy"
-    lastUpdated="December 30, 2026"
+    lastUpdated="31 December 2026"
     intro={`Which cookies ${brand.name} uses and how to control them.`}
     description="Which cookies and browser storage BlogSphere Mag uses to keep you signed in and to serve Google AdSense ads, and how to control or clear them."
     sections={[
@@ -29,6 +29,14 @@ const CookiePolicyPage = () => (
             local storage under <strong>bsm-reading</strong>. Use Reset in the Aa menu to remove them.
           </p>
         ),
+      },
+      {
+        id: 'choices',
+        title: 'Your privacy choices',
+        body: <p>We store your choice in <strong>bsm-privacy-v1</strong> on this browser for up to 180 days.
+          Optional Google Analytics and advertising tags wait for your selection. Use Privacy choices in the footer
+          to withdraw it. Advertising is disabled in the EEA, UK and Switzerland and when we cannot check the
+          region. A Global Privacy Control signal keeps both optional features off.</p>,
       },
       {
         id: 'advertising',

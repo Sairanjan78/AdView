@@ -11,6 +11,7 @@
  * Called from scripts/postbuild-seo.js. Can also be run on its own: node scripts/prerender-articles.js
  */
 const fs = require('fs');
+const { recipeGraph, responsiveBody, imageSet } = require('../src/utils/articleExtras');
 const coverDescriptions = require('../src/config/coverDescriptions.json');
 const coverAlt = a => coverDescriptions[a.coverImage] || a.title;
 const path = require('path');
@@ -130,7 +131,15 @@ const headTags = (a, site) => {
     `<meta name="twitter:title" content="${esc(a.seoTitle || a.title)}"/>`,
     `<meta name="twitter:description" content="${esc(description)}"/>`,
     a.coverImage ? `<meta name="twitter:image" content="${esc(a.coverImage)}"/>` : '',
-    `<script type="application/ld+json">${jsonLd(ld)}</script>`,
+    `<script type="application/ld+json">${jsonLd({ '@context':'https://schema.org', '@graph': [
+      ld, ...recipeGraph(a,pageUrl),
+      {'@type':'BreadcrumbList',itemListElement:[
+        {'@type':'ListItem',position:1,name:'Home',item:site+'/'},
+        {'@type':'ListItem',position:2,name:a.category,item:site+'/categories/'+a.category},
+        {'@type':'ListItem',position:3,name:a.title,item:pageUrl}
+      ]}
+    ] })}</script>`,
+    imageSet(a.coverImage) ? `<link rel="preload" as="image" imagesrcset="${esc(imageSet(a.coverImage))}" imagesizes="(max-width: 640px) 94vw, 1000px" fetchpriority="high"/>` : '',
     // Seed React with the article so it renders the full page on first paint
     // instead of showing a spinner then growing (a measured CLS and LCP cause).
     `<script id="__PRERENDERED_ARTICLE__" type="application/json">${jsonForScript(a)}</script>`,
@@ -163,9 +172,9 @@ const bodyHtml = (a) => {
     `<h1>${esc(a.title)}</h1>`,
     a.excerpt ? `<p>${esc(a.excerpt)}</p>` : '',
     `<p>${byline}${dates ? ` · ${dates}` : ''}</p>`,
-    a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(coverAlt(a))}" width="1600" height="900">` : '',
+    a.coverImage ? `<img ${imageSet(a.coverImage) ? 'srcset="' + esc(imageSet(a.coverImage)) + '" sizes="(max-width: 640px) 94vw, 1000px"' : ''} src="${esc(a.coverImage)}" alt="${esc(coverAlt(a))}" width="1600" height="900">` : '',
     '</header>',
-    safeHtml(a.content),
+    responsiveBody(safeHtml(a.content)),
     '</article></main>',
     '<footer><nav><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/cookie-policy">Cookie Policy</a> · <a href="/advertising-disclosure">Advertising Disclosure</a> · <a href="/writer-monetization-policy">Writer Monetization Policy</a></nav></footer>',
     '</div>',
@@ -195,6 +204,7 @@ async function prerenderArticles({ log = console.log } = {}) {
   }
   const site = (process.env.REACT_APP_SITE_URL || 'https://blogspheremag.com').replace(/\/+$/, '');
 
+  const editions = require('./publish-editions')(buildDir);
   const articles = await fetchPublished(api, log);
   if (!articles) {
     log('[prerender-articles] API unreachable, skipping (articles stay client-rendered; the edge middleware still serves crawlers).');
@@ -212,10 +222,39 @@ async function prerenderArticles({ log = console.log } = {}) {
       const out = path.join(outDir, `${a.slug}.html`);
       fs.writeFileSync(out, html);
       written.push(out);
+      for (const [lang, pack] of Object.entries(editions)) {
+        const copy = pack.articles[a.slug];
+        if (!copy || copy.version !== require('../src/utils/articleExtras').signature(a.content)) continue;
+        const title = pack.titles[a.title] || a.title;
+        const excerpt = pack.titles[a.excerpt] || a.excerpt;
+        const tags = headTags(a, site).filter(tag => !tag.includes('application/ld+json'))
+          .map(tag => tag.startsWith('<title>') ? `<title>${esc(title)}</title>` : tag.replace('max-image-preview:large','noindex, follow'));
+        tags.push(`<script id="__EDITION__" type="application/json">${jsonForScript({ ...copy, lang, slug:a.slug })}</script>`);
+        const page = injectHead(shell, tags).replace('lang="en"', `lang="${lang}"`)
+          .replace(/<div id="root"><\/div>/, () => `<div id="root">${bodyHtml({ ...a, title, excerpt,
+            content: '<p lang="en">Machine translation · <a href="/article/' + a.slug + '">English original</a></p>' + copy.content })}</div>`);
+        const dest = path.join(buildDir,lang,'article');
+        fs.mkdirSync(dest, {recursive:true});
+        fs.writeFileSync(path.join(dest,a.slug+'.html'),page);
+      }
     } catch (e) {
       log(`[prerender-articles] Skipped ${a.slug}: ${e.message}`);
     }
   });
+  // Show the first stories before the API wakes up, and refresh in the background.
+  const brief = ({ _id, slug, title, excerpt, category, coverImage, publishedAt, readTime, author, views }) =>
+    ({ _id, slug, title, excerpt, category, coverImage, publishedAt, readTime, views,
+      author: { name: author?.name, username: author?.username, avatar: author?.avatar } });
+  const sorted = [...articles].sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  const cards = {
+    latest: sorted.slice(0,9).map(brief),
+    featured: [...sorted.filter(a => a.featured), ...sorted.filter(a => !a.featured)].slice(0,3).map(brief),
+    trending: [...sorted].sort((a,b) => b.views - a.views || b.likes - a.likes).slice(0,5).map(brief)
+  };
+  const lead = imageSet(cards.featured[0]?.coverImage);
+  const preload = lead ? `<link rel="preload" as="image" imagesrcset="${esc(lead)}" imagesizes="(max-width: 640px) 94vw, 1000px" fetchpriority="high"/>` : '';
+  fs.writeFileSync(shellPath, shell.replace('</head>', () => preload +
+    `<script id="__FIRST_STORIES__" type="application/json">${jsonForScript(cards)}</script></head>`));
   log(`[prerender-articles] Wrote ${written.length} article page(s) to build/article/.`);
   return written;
 }

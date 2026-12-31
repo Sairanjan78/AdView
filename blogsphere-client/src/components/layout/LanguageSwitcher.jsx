@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LuLanguages, LuRotateCw, LuX } from 'react-icons/lu';
-import { LANGUAGES, locale, localText, saveLanguage } from '../../i18n/languages';
+import { LANGUAGES, locale, localText, switchLanguage } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
 import { startTranslation, watchTranslation } from '../../i18n/translation';
 import './LanguageSwitcher.css';
@@ -12,10 +12,10 @@ export function SiteTranslation() {
   const [run, setRun] = useState(0);
 
   useEffect(() => {
-    if (locale === 'en') return undefined;
+    setRetry(false);
+    if (locale === 'en' || pathname.includes('/article/')) return undefined;
     const main = document.getElementById('main-content');
     if (!main) return undefined;
-    setRetry(false);
     let stopWatching;
     const cancel = startTranslation(main, locale, () => {
       stopWatching = watchTranslation(main, locale, setRetry);
@@ -44,7 +44,7 @@ export default function LanguageSwitcher({ className = '' }) {
       <LuLanguages aria-hidden="true" />
       <span className="sr-only">Language</span>
       <select value={locale} onChange={e => {
-        if (saveLanguage(e.target.value)) window.location.reload();
+        switchLanguage(e.target.value);
       }} aria-label="Choose language">
         {LANGUAGES.map(([code, name]) => <option key={code} lang={code} value={code}>{name}</option>)}
       </select>

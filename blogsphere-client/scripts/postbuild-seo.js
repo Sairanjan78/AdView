@@ -67,8 +67,8 @@ const configured = (process.env.REACT_APP_ADSENSE_CLIENT || '').trim();
 if (meta.length !== 1 || !account || (configured && configured !== account)) {
   throw new Error('[postbuild-seo] Check the static AdSense account tag and REACT_APP_ADSENSE_CLIENT.');
 }
-if (!html.includes('adsbygoogle.js?client=' + account)) {
-  throw new Error('[postbuild-seo] The AdSense script must match the verification tag.');
+if (/<script[^>]+src=["'][^"']*(?:adsbygoogle\.js|googletagmanager\.com\/gtag)/i.test(html)) {
+  throw new Error('Optional Google tags must wait for a reader choice.');
 }
 const adsPath = path.join(buildDir, 'ads.txt');
 const existing = fs.existsSync(adsPath) ? fs.readFileSync(adsPath, 'utf8') : '';
