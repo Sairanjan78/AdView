@@ -1,6 +1,6 @@
 import { LANGUAGES, languages, readLang, saveLanguage } from './languages';
 import { labels, readingLabels } from './labels';
-import { hasEnglishProse, loadTranslator, requestTranslation, watchTranslation } from './translation';
+import { hasEnglishProse, loadTranslator, requestTranslation, startTranslation, watchTranslation } from './translation';
 
 const addWidget = () => {
   const host = document.createElement('div');
@@ -122,5 +122,73 @@ test('does not create a translation loop if a paragraph stays in English', () =>
   jest.advanceTimersByTime(60000);
   expect(changed).toHaveBeenCalledTimes(2);
   expect(offer).toHaveBeenLastCalledWith(true);
+  stop();
+});
+
+test('recovers from a failed script and waits for a late article and language option', () => {
+  jest.useFakeTimers();
+  const main = document.createElement('main');
+  document.body.appendChild(main);
+  const ready = jest.fn();
+  const failed = jest.fn();
+  const stop = startTranslation(main, 'hi', ready, failed);
+  expect(document.getElementById('bsm-translate-script')).toBeNull();
+  main.innerHTML = '<h1>How to make dalma</h1>';
+  jest.advanceTimersByTime(100);
+  document.getElementById('bsm-translate-script').dispatchEvent(new Event('error'));
+  jest.advanceTimersByTime(1200);
+  const select = document.createElement('select');
+  select.className = 'goog-te-combo';
+  const change = jest.fn();
+  select.addEventListener('change', change);
+  window.google = { translate: { TranslateElement: jest.fn((settings, id) => {
+    document.getElementById(id).appendChild(select);
+  }) } };
+  window.googleTranslateElementInit();
+  expect(ready).not.toHaveBeenCalled();
+  select.add(new Option('Hindi', 'hi'));
+  jest.advanceTimersByTime(20000);
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(ready).toHaveBeenCalledTimes(1);
+  expect(failed).not.toHaveBeenCalled();
+  stop();
+});
+
+test('cancels pending startup on navigation and bounds script retries', () => {
+  jest.useFakeTimers();
+  const main = document.createElement('main');
+  const failed = jest.fn();
+  const ready = jest.fn();
+  startTranslation(main, 'or', ready, failed)();
+  jest.advanceTimersByTime(6000);
+  expect(document.getElementById('bsm-translate-script')).toBeNull();
+  main.innerHTML = '<h1>Another story</h1>';
+  const stop = startTranslation(main, 'or', ready, failed);
+  jest.advanceTimersByTime(60000);
+  expect(failed).toHaveBeenCalledTimes(1);
+  expect(ready).not.toHaveBeenCalled();
+  stop();
+});
+
+test('a later section can translate after earlier visible text exhausted its retries', () => {
+  jest.useFakeTimers();
+  const select = addWidget();
+  const changed = jest.fn();
+  select.addEventListener('change', changed);
+  const main = document.createElement('main');
+  main.innerHTML = '<p>The introduction is still in English.</p><p>The next section has just appeared.</p>';
+  let visible = 0;
+  Array.from(main.children).forEach((p, i) => {
+    p.getBoundingClientRect = () => ({
+      width: 300, height: 30, top: visible === i ? 20 : 2200, bottom: visible === i ? 50 : 2230,
+    });
+  });
+  const stop = watchTranslation(main, 'or', jest.fn());
+  jest.advanceTimersByTime(20000);
+  expect(changed).toHaveBeenCalledTimes(2);
+  visible = 1;
+  window.dispatchEvent(new Event('scroll'));
+  jest.advanceTimersByTime(2000);
+  expect(changed).toHaveBeenCalledTimes(3);
   stop();
 });

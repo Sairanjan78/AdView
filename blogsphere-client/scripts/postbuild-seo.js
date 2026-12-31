@@ -2,7 +2,7 @@
  * Runs automatically after `npm run build` (npm "postbuild" hook).
  * - build/robots.txt: adds the "Sitemap:" line from REACT_APP_SITEMAP_URL, or from the origin of
  *   REACT_APP_API_URL (skipped for localhost).
- * - build/ads.txt: adds the Google line when REACT_APP_ADSENSE_CLIENT is set and ads.txt has no entries.
+ * - build/ads.txt: validates the Google seller against the static verification tag.
  * Reads the same .env files Create React App uses for production builds.
  */
 const fs = require('fs');
@@ -59,20 +59,29 @@ if (sitemapUrl && fs.existsSync(robotsPath)) {
   console.log('[postbuild-seo] robots.txt: no public sitemap URL configured (set REACT_APP_SITEMAP_URL).');
 }
 
-// ads.txt -> Google line
-const client = (process.env.REACT_APP_ADSENSE_CLIENT || '').trim();
-const adsPath = path.join(buildDir, 'ads.txt');
-if (/^ca-pub-\d{10,20}$/.test(client) && fs.existsSync(adsPath)) {
-  const ads = fs.readFileSync(adsPath, 'utf8');
-  const hasEntries = ads.split('\n').some(line => line.trim() && !line.trim().startsWith('#'));
-  if (!hasEntries) {
-    const publisher = client.replace(/^ca-/, '');
-    fs.writeFileSync(adsPath, `${ads.trimEnd()}\ngoogle.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`);
-    console.log(`[postbuild-seo] ads.txt -> google.com, ${publisher}, DIRECT, f08c47fec0942fa0`);
-  }
-} else {
-  console.log('[postbuild-seo] ads.txt left as template (REACT_APP_ADSENSE_CLIENT not set).');
+// Check the deployed verification tag, script and seller record together.
+const html = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
+const meta = html.match(/<meta\b[^>]*\bname=["']google-adsense-account["'][^>]*>/gi) || [];
+const account = meta[0]?.match(/\bcontent=["'](ca-pub-\d{16})["']/i)?.[1];
+const configured = (process.env.REACT_APP_ADSENSE_CLIENT || '').trim();
+if (meta.length !== 1 || !account || (configured && configured !== account)) {
+  throw new Error('[postbuild-seo] Check the static AdSense account tag and REACT_APP_ADSENSE_CLIENT.');
 }
+if (!html.includes('adsbygoogle.js?client=' + account)) {
+  throw new Error('[postbuild-seo] The AdSense script must match the verification tag.');
+}
+const adsPath = path.join(buildDir, 'ads.txt');
+const existing = fs.existsSync(adsPath) ? fs.readFileSync(adsPath, 'utf8') : '';
+const record = 'google.com, ' + account.slice(3) + ', DIRECT, f08c47fec0942fa0';
+const normalize = line => line.split('#')[0].trim().toLowerCase().replace(/\s*,\s*/g, ',');
+const direct = existing.split(/\r?\n/).map(normalize).filter(line => /^google\.com,[^,]+,direct(?:,|$)/.test(line));
+if (direct.some(line => line !== normalize(record))) {
+  throw new Error('[postbuild-seo] Conflicting Google DIRECT record in ads.txt.');
+}
+if (!direct.length) {
+  fs.writeFileSync(adsPath, [existing.trimEnd(), record].filter(Boolean).join('\n') + '\n');
+}
+console.log('[postbuild-seo] AdSense account and ads.txt match.');
 
 // Static pages (About, Contact, policies) -> build/<route>.html with real text for crawlers
 try {
