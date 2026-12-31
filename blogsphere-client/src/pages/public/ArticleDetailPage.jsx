@@ -1,8 +1,8 @@
+import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import { localText } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { format } from 'date-fns';
 import {
   LuEye, LuClock, LuTwitter, LuLinkedin, LuLink, LuCheck, LuArrowLeft, LuFileQuestion, LuLoaderCircle,
 } from 'react-icons/lu';
@@ -254,30 +254,30 @@ const ArticleDetailPage = () => {
       <article key={article.slug} className="article-detail">
         <header className="article-detail__header container">
           <Link to={`/categories/${category.slug}`} className="kicker article-detail__kicker" style={{ '--cat-color': category.color }}>
-            <CategoryIcon icon={category.icon} size={15} /> {category.name}
+            <CategoryIcon icon={category.icon} size={15} /> {storyText(category.name)}
           </Link>
-          <h1 className="article-detail__title">{title}</h1>
-          {excerpt && <p className="article-detail__dek">{excerpt}</p>}
+          <h1 className="article-detail__title">{storyText(title)}</h1>
+          {excerpt && <p className="article-detail__dek">{storyText(excerpt)}</p>}
 
           <div className="article-detail__byline">
             <Link to={`/writer/${author.username}`} className="article-detail__author-link">
               <Avatar src={author.avatar} name={author.name} size="md" verified={author.verified} />
               <span>
-                <span className="article-detail__author-name">{author.name}</span>
+                <span className="article-detail__author-name">{storyText(author.name)}</span>
                 <span className="article-detail__meta">
-                  <time dateTime={toIsoDate(publishedAt)}>{format(new Date(publishedAt), 'MMMM d, yyyy')}</time>
+                  <time dateTime={toIsoDate(publishedAt)}>{storyDate(publishedAt, true)}</time>
                   {article.updatedAt && new Date(article.updatedAt) - new Date(publishedAt) > 86400000 && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span>Updated <time dateTime={toIsoDate(article.updatedAt)}>{format(new Date(article.updatedAt), 'MMMM d, yyyy')}</time></span>
+                      <span>{storyText('Updated')} <time dateTime={toIsoDate(article.updatedAt)}>{storyDate(article.updatedAt, true)}</time></span>
                     </>
                   )}
                   <span aria-hidden="true">·</span>
-                  <span><LuClock size={13} aria-hidden="true" /> {readTime} min read</span>
+                  <span><LuClock size={13} aria-hidden="true" /> {readDuration(readTime)}</span>
                   {views > 0 && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span><LuEye size={13} aria-hidden="true" /> {formatCount(views)} views</span>
+                      <span><LuEye size={13} aria-hidden="true" /> {formatCount(views)} {storyText('views')}</span>
                     </>
                   )}
                 </span>
@@ -335,7 +335,7 @@ const ArticleDetailPage = () => {
             <Avatar src={author.avatar} name={author.name} size="xl" verified={author.verified} />
             <div className="article-detail__author-card-body">
               <span className="article-detail__author-card-label">Written by</span>
-              <Link to={`/writer/${author.username}`} className="article-detail__author-card-name">{author.name}</Link>
+              <Link to={`/writer/${author.username}`} className="article-detail__author-card-name">{storyText(author.name)}</Link>
               {authorBio(author) && <p className="article-detail__author-card-bio">{authorBio(author)}</p>}
               <Button to={`/writer/${author.username}`} variant="outline" size="sm">More from {author.name.split(' ')[0]}</Button>
               {isFounder(author) && <Link to="/about#author" className="article-detail__author-card-about">About the author</Link>}
@@ -344,7 +344,7 @@ const ArticleDetailPage = () => {
 
           {related && related.length > 0 && (
             <nav className="article-related" aria-label={`More in ${category.name}`}>
-              <h2 className="article-related__title">More in {category.name}</h2>
+              <h2 className="article-related__title">More in {storyText(category.name)}</h2>
               <ul>
                 {related.map(a => (
                   <li key={a.slug}><Link to={`/article/${a.slug}`}>{a.title}</Link></li>

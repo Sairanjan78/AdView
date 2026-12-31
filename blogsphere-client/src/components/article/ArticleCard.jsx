@@ -1,9 +1,10 @@
+import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LuClock } from 'react-icons/lu';
 import Avatar from '../ui/Avatar';
 import CategoryIcon from '../ui/CategoryIcon';
-import { formatPublished, toIsoDate } from '../../utils/format';
+import { toIsoDate } from '../../utils/format';
 import CoverImage from '../ui/CoverImage';
 import './ArticleCard.css';
 
@@ -23,24 +24,24 @@ const ArticleCard = ({ article, className = '', headingLevel = 3 }) => {
 
       <div className="article-card__body">
         <Link to={`/categories/${category.slug}`} className="kicker article-card__kicker" style={{ '--cat-color': category.color }}>
-          <CategoryIcon icon={category.icon} size={14} /> {category.name}
+          <CategoryIcon icon={category.icon} size={14} /> {storyText(category.name)}
         </Link>
 
         <Heading className="article-card__title">
-          <Link to={`/article/${slug}`} className="article-card__title-link">{title}</Link>
+          <Link to={`/article/${slug}`} className="article-card__title-link">{storyText(title)}</Link>
         </Heading>
 
-        {excerpt && <p className="article-card__excerpt line-clamp-2">{excerpt}</p>}
+        {excerpt && <p className="article-card__excerpt line-clamp-2">{storyText(excerpt)}</p>}
 
         <div className="article-card__meta">
           <Link to={`/writer/${author.username}`} className="article-card__author">
             <Avatar src={author.avatar} name={author.name} size="xs" />
-            <span className="article-card__author-name">{author.name}</span>
+            <span className="article-card__author-name">{storyText(author.name)}</span>
           </Link>
           <span className="article-card__dot" aria-hidden="true">·</span>
-          <time dateTime={toIsoDate(publishedAt)}>{formatPublished(publishedAt)}</time>
+          <time dateTime={toIsoDate(publishedAt)}>{storyDate(publishedAt)}</time>
           <span className="article-card__dot" aria-hidden="true">·</span>
-          <span className="article-card__read-time"><LuClock size={12} aria-hidden="true" /> {readTime} min read</span>
+          <span className="article-card__read-time"><LuClock size={12} aria-hidden="true" /> {readDuration(readTime)}</span>
         </div>
       </div>
     </article>
