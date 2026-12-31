@@ -62,7 +62,9 @@ const Seo = ({
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={canonical} />
-      {noindex && <meta name="robots" content="noindex, follow" />}
+      {(noindex || type === 'article') && (
+        <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
+      )}
 
       <meta property="og:site_name" content={brand.name} />
       <meta property="og:type" content={type} />

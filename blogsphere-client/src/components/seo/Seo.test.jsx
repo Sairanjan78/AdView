@@ -25,7 +25,7 @@ test('sets title, description, canonical and Open Graph tags', async () => {
   expect(meta('meta[property="og:type"]')).toBe('article');
   expect(meta('meta[property="og:url"]')).toBe(canonical);
   expect(meta('meta[property="og:image"]')).toBe(`${(process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '')}/cover.jpg`);
-  expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  expect(meta('meta[name="robots"]')).toBe('max-image-preview:large');
 });
 
 test('noindex pages get a robots meta tag', async () => {

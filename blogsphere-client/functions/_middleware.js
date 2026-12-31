@@ -247,6 +247,7 @@ const renderArticle = async (html, slug, ctx) => {
     url: pageUrl,
     image: shareImage(a.coverImage),
     type: 'article',
+    robots: 'max-image-preview:large',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -398,6 +399,13 @@ export async function onRequest(context) {
     return new Response('Temporarily unavailable', { status: 503, headers: { 'retry-after': '120' } });
   }
 
+  if (url.pathname.startsWith('/imports/')) {
+    const response = await next();
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex');
+    return new Response(response.body, { status: response.status, headers });
+  }
+
   if (STATIC.test(url.pathname) || !['GET', 'HEAD'].includes(request.method)) return next();
 
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
@@ -414,6 +422,16 @@ export async function onRequest(context) {
     const response = await next();
     if (!(response.headers.get('content-type') || '').includes('text/html') || response.status >= 400) return response;
     return notFound(await response.text(), response, isBot);
+  }
+
+  // Suppress Auto ads on direct requests to private and sign-in screens.
+  if (/^\/(write|login|register|forgot-password|reset-password|settings)(\/|$)/.test(path)) {
+    const response = await next();
+    if (!response.headers.get('content-type')?.includes('text/html') || !response.ok) return response;
+    const html = (await response.text()).replace(
+      /<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*><\/script>/gi, ''
+    );
+    return toResponse(html, response, { status: response.status, extra: { 'X-Robots-Tag': 'noindex' } });
   }
 
   // Search results only repeat other pages: keep them out of the index for every crawler,
