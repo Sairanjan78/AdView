@@ -42,19 +42,8 @@ export function readLang() {
   return 'en';
 }
 
-// Language changes reload the page. Read once, before the widget can change its cookie.
-const prefix = typeof window !== 'undefined' && window.location.pathname.match(/^\/([^/]+)\/article\//)?.[1];
-export const locale = LANGUAGES.find(([code]) => code === prefix)?.[0] || readLang();
-
-export function switchLanguage(code) {
-  if (!LANGUAGES.some(([key]) => key === code)) return;
-  const saved = saveLanguage(code);
-  const { pathname, search, hash } = window.location;
-  const article = pathname.match(/^(?:\/[^/]+)?(\/article\/[^/]+)\/?$/);
-  if (article) {
-    window.location.assign((code === 'en' ? '' : '/' + code) + article[1] + search + hash);
-  } else if (saved) window.location.reload();
-}
+// The public site is English-only. Old cookies never select a translated edition.
+export const locale = 'en';
 export const language = languages[locale];
 export const localText = { lang: locale, translate: 'no', dir: language.rtl ? 'rtl' : 'ltr' };
 
@@ -73,7 +62,6 @@ export function saveLanguage(code) {
 }
 
 export function applyLanguageFont() {
-  if (prefix && prefix === locale && readLang() !== locale) saveLanguage(locale);
   if (locale === 'en') return;
   const root = document.documentElement;
   root.dataset.locale = locale;

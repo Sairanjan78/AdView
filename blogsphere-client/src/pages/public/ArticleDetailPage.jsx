@@ -1,7 +1,5 @@
-import { titles } from '../../i18n/catalog';
 import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
-import { useEdition } from '../../i18n/useEdition';
-import { articlePath, locale, localText, switchLanguage } from '../../i18n/languages';
+import { articlePath, localText } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
 import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -167,7 +165,6 @@ const ArticleDetailPage = () => {
     [slug],
     prerenderedArticle
   );
-  const { pending, translated } = useEdition(slug, article);
   // Same-category articles: internal links that build topical clusters
   const { data: related } = useApi(
     article && article.category && article.category.slug
@@ -177,7 +174,7 @@ const ArticleDetailPage = () => {
     [article && article.slug]
   );
 
-  if (loading || pending) {
+  if (loading) {
     return (
       <div className="page-loader" role="status">
         <LuLoaderCircle size={28} aria-hidden="true" />
@@ -189,7 +186,7 @@ const ArticleDetailPage = () => {
   if (!article) {
     const failed = error && error.status !== 404;
     return (
-      <div className="container">
+      <div className="container" data-ad-free="">
         <Seo title={failed ? 'Could not load article' : 'Article not found'} noindex />
         <EmptyState
           icon={LuFileQuestion}
@@ -205,8 +202,7 @@ const ArticleDetailPage = () => {
 
   const { title, excerpt, content, cover, category, author, publishedAt, readTime, views, tags } = article;
   const recipe = recipeFor(article);
-  const textProps = translated ? localText : { lang: 'en', dir: 'ltr', translate: 'no' };
-  const [articleBody, toc] = addHeadingIds(responsiveBody(toHtml(translated || content, excerpt)));
+  const [articleBody, toc] = addHeadingIds(responsiveBody(toHtml(content, excerpt)));
   const [introHtml, restHtml] = splitAfterIntro(articleBody);
   const faqSchema = extractFaq(articleBody);
   const wordCount = String(content || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -216,9 +212,8 @@ const ArticleDetailPage = () => {
   return (
     <>
       <Seo
-        noindex={window.location.pathname.startsWith('/' + locale + '/article/')}
-        title={titles[title] || article.seoTitle || title}
-        description={titles[excerpt] || excerpt}
+        title={article.seoTitle || title}
+        description={excerpt}
         path={`/article/${article.slug}`}
         image={cover || undefined}
         imageAlt={cover ? coverAlt : undefined}
@@ -264,7 +259,8 @@ const ArticleDetailPage = () => {
         }}
       />
 
-      <article key={article.slug} className="article-detail">
+      <article key={article.slug} className="article-detail"
+        data-ad-page={article.slug === slug && content?.trim() ? articlePath(slug) : undefined}>
         <header className="article-detail__header container">
           <Link to={`/categories/${category.slug}`} className="kicker article-detail__kicker" style={{ '--cat-color': category.color }}>
             <CategoryIcon icon={category.icon} size={15} /> {storyText(category.name)}
@@ -272,11 +268,6 @@ const ArticleDetailPage = () => {
           <h1 className="article-detail__title">{storyText(title)}</h1>
           {excerpt && <p className="article-detail__dek">{storyText(excerpt)}</p>}
 
-          {locale !== 'en' && <aside className="edition-note notranslate" {...localText}>
-            {translated ? <><strong>{storyText('Machine translation')}</strong> · {storyText('Check the English original before relying on medical advice or quantities.')}</>
-              : storyText('This translation is being updated. You can read the English original below.')}
-            {' '}<button type="button" onClick={() => switchLanguage('en')}>{storyText('Read the English original')} (English)</button>
-          </aside>}
           <div className="article-detail__byline">
             <Link to={`/writer/${author.username}`} className="article-detail__author-link">
               <Avatar src={author.avatar} name={author.name} size="md" verified={author.verified} />
@@ -301,7 +292,7 @@ const ArticleDetailPage = () => {
                 </span>
               </span>
             </Link>
-            <ShareBar title={titles[title] || title} />
+            <ShareBar title={title} />
           </div>
           <ReaderTools key={article.slug} article={article} />
         </header>
@@ -313,9 +304,9 @@ const ArticleDetailPage = () => {
         )}
 
         <div className="article-detail__content container" id="article-content">
-          {recipe && <p className="source-check"><a href="#recipe">{locale === 'en' ? 'Jump to printable recipe' : storyText('Print recipe in English')}</a></p>}
+          {recipe && <p className="source-check"><a href="#recipe">Jump to printable recipe</a></p>}
           {toc.length >= 3 && (
-            <nav className="article-toc notranslate" {...textProps} aria-label="In this article">
+            <nav className="article-toc" aria-label="In this article">
               <strong className="article-toc__title notranslate" {...localText}>{ui.contents}</strong>
               <ol>
                 {toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}
@@ -325,12 +316,12 @@ const ArticleDetailPage = () => {
           {category?.slug === 'health' && <HealthEvidence article={article} />}
           {isAdsEnabled() && AD_SLOTS.articleTop ? (
             <>
-              <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: introHtml }} />
+              <div className="article-body" lang="en" dangerouslySetInnerHTML={{ __html: introHtml }} />
               <AdSlot key={`top-${article.slug}`} slot={AD_SLOTS.articleTop} />
-              {restHtml && <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: restHtml }} />}
+              {restHtml && <div className="article-body" lang="en" dangerouslySetInnerHTML={{ __html: restHtml }} />}
             </>
           ) : (
-            <div className="article-body notranslate" {...textProps} dangerouslySetInnerHTML={{ __html: articleBody }} />
+            <div className="article-body" lang="en" dangerouslySetInnerHTML={{ __html: articleBody }} />
           )}
 
           {recipe && <RecipeCard key={slug} recipe={recipe} />}
@@ -349,7 +340,7 @@ const ArticleDetailPage = () => {
 
           <div className="article-detail__end-share">
             <span>{storyText('Enjoyed this story? Pass it on.')}</span>
-            <ShareBar title={titles[title] || title} />
+            <ShareBar title={title} />
           </div>
 
           <aside className="article-detail__author-card" aria-label="About the author">

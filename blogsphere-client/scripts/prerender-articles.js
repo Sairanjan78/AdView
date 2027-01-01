@@ -208,7 +208,6 @@ async function prerenderArticles({ log = console.log } = {}) {
   }
   const site = (process.env.REACT_APP_SITE_URL || 'https://blogspheremag.com').replace(/\/+$/, '');
 
-  const editions = require('./publish-editions')(buildDir);
   const articles = await fetchPublished(api, log);
   if (!articles) {
     log('[prerender-articles] API unreachable, skipping (articles stay client-rendered; the edge middleware still serves crawlers).');
@@ -229,27 +228,6 @@ async function prerenderArticles({ log = console.log } = {}) {
       const out = path.join(outDir, `${a.slug}.html`);
       fs.writeFileSync(out, html);
       written.push(out);
-      for (const [lang, pack] of Object.entries(editions)) {
-        const copy = pack.articles[a.slug];
-        if (!copy || copy.version !== require('../src/utils/articleExtras').signature(a.content)) continue;
-        const title = pack.titles[a.title] || a.title;
-        const excerpt = pack.titles[a.excerpt] || a.excerpt;
-        const tags = headTags(a, site).filter(tag => !tag.includes('application/ld+json'))
-          .map(tag => {
-            if (tag.startsWith('<title>')) return `<title>${esc(title)}</title>`;
-            if (/(?:og|twitter):title"/.test(tag)) return tag.replace(/content="[^"]*"/, () => 'content="' + esc(title) + '"');
-            if (tag.startsWith('<meta ') && /description"/.test(tag)) return tag.replace(/content="[^"]*"/, () => 'content="' + esc(excerpt) + '"');
-            return tag.replace('max-image-preview:large','noindex, follow');
-          });
-        tags.push(`<script id="__EDITION__" type="application/json">${jsonForScript({ ...copy, lang, slug:a.slug })}</script>`);
-        tags.push(`<script id="__LOCAL_TEXT__" type="application/json">${jsonForScript(pack.titles)}</script>`);
-        const page = injectHead(shell, tags).replace('lang="en"', `lang="${lang}"`)
-          .replace(/<div id="root"><\/div>/, () => `<div id="root">${bodyHtml({ ...a, title, excerpt,
-            content: '<p lang="en">Machine translation · <a href="/article/' + a.slug + '">English original</a></p>' + copy.content })}</div>`);
-        const dest = path.join(buildDir,lang,'article');
-        fs.mkdirSync(dest, {recursive:true});
-        fs.writeFileSync(path.join(dest,a.slug+'.html'),page);
-      }
     } catch (e) {
       log(`[prerender-articles] Skipped ${a.slug}: ${e.message}`);
     }

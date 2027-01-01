@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { getAdsenseClient, loadAdSenseScript } from '../../config/ads';
+import { adPageReady, getAdsenseClient, loadAdSenseScript } from '../../config/ads';
 import './AdSlot.css';
 
 /**
@@ -19,10 +19,10 @@ const AdSlot = ({ slot, format = 'auto', layout, className = '', style }) => {
     onChange();
     return () => window.removeEventListener('bsm-ad-choice', onChange);
   }, []);
-  const enabled = Boolean(permitted && client && slot);
+  const enabled = Boolean(permitted && client && slot && adPageReady());
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !adPageReady() || window.bsmAdsAllowed !== true) return;
     loadAdSenseScript();
     const ins = insRef.current;
     // Each <ins> may only be filled once (guards React StrictMode double effects)

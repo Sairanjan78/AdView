@@ -65,7 +65,6 @@ export default function WriterChecks({ data, storageKey, restore, saving }) {
       <p>{data.excerpt}</p>
       <p>{report.words} words · {report.images} inline images · {report.sources} source links</p>
       <ul>{report.warnings.map(w => <li key={w}>{w}</li>)}</ul>
-      {data.slug && <p>Body edits require new translated editions. Older translations are hidden until they match.</p>}
     </details>}
     <label><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Autosave on this device</label>
     <small> Keeps up to five versions in this browser. Avoid on shared devices.</small>

@@ -6,7 +6,7 @@ import brand from '../../config/brand';
 const CookiePolicyPage = () => (
   <LegalPage
     title="Cookie Policy"
-    lastUpdated="31 December 2026"
+    lastUpdated="1 January 2027"
     intro={`Which cookies ${brand.name} uses and how to control them.`}
     description="Which cookies and browser storage BlogSphere Mag uses to keep you signed in and to serve Google AdSense ads, and how to control or clear them."
     sections={[
@@ -29,7 +29,6 @@ const CookiePolicyPage = () => (
             local storage under <strong>bsm-reading</strong>. Use Reset in the Aa menu to remove them.
             When a writer enables autosave, this browser stores up to five local draft versions under bsm-versions. Writers can clear them in the editor. Selecting Save stores the title, link and reading position in <strong>bsm-saved-v1</strong>.
             Remove an article from your reading list to clear its entry. Listening uses an installed device voice.
-            The language menu uses a googtrans cookie to remember your language for up to a year. Choose English to clear it.
           </p>
         ),
       },

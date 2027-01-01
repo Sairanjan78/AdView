@@ -1,10 +1,20 @@
-/**
- * Google AdSense configuration (all optional).
- * Ads render ONLY when REACT_APP_ADSENSE_CLIENT is a valid "ca-pub-XXXXXXXXXXXXXXXX" id;
- * otherwise every <AdSlot> renders nothing and no Google script is loaded.
- * Each slot also needs its ad-unit id (AdSense > Ads > By ad unit > Display ads > "data-ad-slot").
- * Values are read from the environment at build time (Create React App inlines REACT_APP_*).
- */
+import { locale } from '../i18n/languages';
+
+// Verification metadata stays site-wide. Auto ads and manual slots require
+// eligible English content in addition to consent and region checks.
+export function isAdRoute() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  const path = window.location.pathname;
+  return locale === 'en' && /^en(?:-|$)/i.test(document.documentElement.lang) &&
+    (path === '/' || /^\/article\/[a-z0-9-]+\/?$/.test(path));
+}
+
+export function adPageReady() {
+  if (!isAdRoute()) return false;
+  const page = document.querySelector('[data-ad-page]');
+  return page?.getAttribute('data-ad-page') === (window.location.pathname.replace(/\/$/, '') || '/');
+}
+
 const PUBLISHER_ID = /^ca-pub-\d{10,20}$/;
 let warned = false;
 
@@ -20,7 +30,7 @@ export function getAdsenseClient() {
   return '';
 }
 
-export const isAdsEnabled = () => Boolean(getAdsenseClient());
+export const isAdsEnabled = () => isAdRoute() && Boolean(getAdsenseClient());
 
 export const AD_SLOTS = {
   articleTop: (process.env.REACT_APP_ADSENSE_SLOT_ARTICLE_TOP || '').trim(),
@@ -32,9 +42,9 @@ const SCRIPT_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.
 
 /** Adds adsbygoogle.js to <head> once per page load (no-op when ads are disabled). */
 export function loadAdSenseScript() {
-  if (typeof window === 'undefined' || window.bsmAdsAllowed !== true) return;
+  if (!adPageReady() || window.bsmAdsAllowed !== true) return;
   const client = getAdsenseClient() || document.querySelector('meta[name="google-adsense-account"]')?.content;
-  if (!client || typeof document === 'undefined') return;
+  if (!PUBLISHER_ID.test(client || '')) return;
   if (document.querySelector(`script[src^="${SCRIPT_SRC}"]`)) return;
   const script = document.createElement('script');
   script.async = true;
