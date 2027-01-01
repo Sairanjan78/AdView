@@ -1,6 +1,8 @@
-.reading-tools { display: flex; gap: .5rem; margin-top: .9rem; align-items: center; flex-wrap: wrap; }
+.reading-tools { display: flex; width: 100%; gap: .5rem; margin-top: .9rem; align-items: center; flex-wrap: wrap; }
 .reading-tools button, .reading-tools a, .saved-stories button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--border-strong); border-radius: 2rem; font-weight: 600; color: var(--text-secondary); font-size: .87rem; }
 .reading-tools button[aria-pressed="true"],.reading-tools button:hover,.saved-stories button:hover { color: var(--accent); background:var(--accent-soft); }
+.reading-tools audio[hidden] { display: none; }
+.reading-tools audio:not([hidden]) { width: 100%; max-width: 28rem; min-width: 0; flex-basis: 100%; }
 .reading-tools small { flex-basis: 100%; }
 .reading-progress { height: 3px; position: fixed; left: 0; right: 0; top: 0; transform-origin: left; transform: scaleX(0); z-index: 1100; background: var(--accent); pointer-events: none; }
 .saved-stories { max-width: 48rem; margin: 3rem auto; min-height: 50vh; }

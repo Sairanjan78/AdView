@@ -2,7 +2,8 @@ import { storyText } from '../../i18n/StoryText';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuBookmark, LuCheck, LuVolume2, LuSquare } from 'react-icons/lu';
-import { locale } from '../../i18n/languages';
+import { trackPath } from '../../utils/listen';
+import { englishVoice, playArticle } from './readAloud';
 import { readList, updateList } from './readingList';
 import './ReaderTools.css';
 
@@ -22,11 +23,11 @@ export default function ReaderTools({ article }) {
   const [saved, setSaved] = useState(Boolean(previous));
   const [resume, setResume] = useState(previous?.progress || 0);
   const [warning, setWarning] = useState('');
-  const [playing, setPlaying] = useState(false);
+  const [mode, setMode] = useState('');
   const bar = useRef(null);
   const progress = useRef(0);
-  const speaker = useRef(null);
-  const speech = window.speechSynthesis;
+  const audio = useRef(null);
+  const stop = useRef(null);
   useEffect(() => {
     let frame, timer;
     const save = () => {
@@ -55,9 +56,20 @@ export default function ReaderTools({ article }) {
     };
   }, [saved, slug]);
 
-  useEffect(() => () => {
-    if (speaker.current) { speaker.current = null; speech.cancel(); }
-  }, [speech]);
+  useEffect(() => {
+    englishVoice(); // Start voice discovery before the first tap.
+    const reset = () => {
+      stop.current?.();
+      stop.current = null;
+      setMode('');
+    };
+    window.addEventListener('pagehide', reset);
+    return () => {
+      window.removeEventListener('pagehide', reset);
+      stop.current?.();
+      stop.current = null;
+    };
+  }, [slug]);
 
   function bookmark() {
     if (!updateList(slug, saved ? null : { title, progress: progress.current })) {
@@ -70,37 +82,17 @@ export default function ReaderTools({ article }) {
   }
   function listen() {
     setWarning('');
-    if (playing) {
-      speaker.current = null;
-      speech.cancel();
-      setPlaying(false);
+    if (stop.current) {
+      stop.current();
+      stop.current = null;
+      setMode('');
       return;
     }
-    const voice = speech.getVoices().find(v => v.localService && v.lang.split(/[-_]/)[0] === locale.split('-')[0]);
-    if (!voice) {
-      setWarning('This device has no installed voice for the selected language.');
-      return;
-    }
-    const parts = Array.from(document.querySelectorAll('.article-body')).flatMap(b =>
-      b.innerText.split(/(?<=[.!?।۔])\s+|\n+/).map(s => s.trim()).filter(Boolean));
-    let cursor = 0;
-    function next() {
-      if (cursor >= parts.length) { speaker.current = null; setPlaying(false); return; }
-      const line = new SpeechSynthesisUtterance(parts[cursor++]);
-      speaker.current = line;
-      line.voice = voice;
-      line.lang = voice.lang;
-      line.onend = () => { if (speaker.current === line) next(); };
-      line.onerror = () => {
-        if (speaker.current !== line) return;
-        speaker.current = null;
-        setWarning('Audio is unavailable on this device.');
-        setPlaying(false);
-      };
-      speech.speak(line);
-    }
-    setPlaying(true);
-    next();
+    stop.current = playArticle(audio.current, trackPath(article), setMode, message => {
+      stop.current = null;
+      setMode('');
+      setWarning(message);
+    });
   }
   return <div className="reading-tools" aria-label="Reading tools">
     <div className="reading-progress" aria-hidden="true" ref={bar} />
@@ -113,9 +105,14 @@ export default function ReaderTools({ article }) {
       if (bounds) window.scrollTo({ top: bounds.start + bounds.distance * resume });
       setResume(0);
     }}>{storyText('Resume reading')} · {Math.round(resume * 100)}%</button>}
-    {speech && window.SpeechSynthesisUtterance && <button type="button" onClick={listen}>
-      {playing ? <LuSquare /> : <LuVolume2 />} {storyText(playing ? 'Stop' : 'Listen')}
-    </button>}
+    <button type="button" onClick={listen}>
+      {mode ? <LuSquare /> : <LuVolume2 />} {storyText(mode ? 'Stop' : 'Listen')}
+    </button>
+    <audio ref={audio} controls preload="none" hidden={mode !== 'recording' && mode !== 'manual'}
+      aria-label="English article narration" />
+    {mode === 'manual' && <small role="status">Tap Play on the audio player to start listening.</small>}
+    {mode === 'loading' && <small role="status">Loading audio…</small>}
+    {mode === 'waiting' && <small role="status">Checking for an English voice…</small>}
     {warning && <small role="status">{storyText(warning)}</small>}
   </div>;
 }

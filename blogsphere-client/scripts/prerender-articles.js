@@ -245,6 +245,7 @@ async function prerenderArticles({ log = console.log } = {}) {
   fs.writeFileSync(shellPath, shell.replace('</head>', () => preload +
     `<script id="__FIRST_STORIES__" type="application/json">${jsonForScript(cards)}</script></head>`));
   log(`[prerender-articles] Wrote ${written.length} article page(s) to build/article/.`);
+  await require('./narrate').narrate(articles, buildDir);
   return written;
 }
 
