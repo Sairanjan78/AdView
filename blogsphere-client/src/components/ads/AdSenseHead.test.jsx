@@ -7,7 +7,14 @@ beforeEach(() => {
   process.env.REACT_APP_ADSENSE_CLIENT = 'ca-pub-1234567890123456';
   window.gtag = jest.fn();
 });
+beforeEach(() => {
+  document.documentElement.lang = 'en';
+  document.body.setAttribute('data-ad-page', '/');
+});
 afterEach(() => {
+  window.history.replaceState({}, '', '/');
+  document.body.removeAttribute('data-ad-page');
+  document.documentElement.removeAttribute('lang');
   ads()?.remove();
   analytics()?.remove();
   localStorage.clear();
@@ -44,4 +51,27 @@ test('ignores malformed and expired choices', () => {
     localStorage.setItem('bsm-privacy-v1', choice);
     expect(savedChoice()).toBeNull();
   }
+});
+
+test.each(['/or/article/tulsi', '/hi/article/tulsi', '/mni-Mtei/article/tulsi', '/search', '/write', '/not-found', '/categories/arts'])('consent does not enable ads on %s', path => {
+  window.history.replaceState({}, '', path);
+  document.body.setAttribute('data-ad-page', path);
+  applyChoice({ analytics: true, ads: true }, true);
+  expect(ads()).toBeNull();
+  expect(window.bsmAdsAllowed).toBe(false);
+  expect(analytics()).toBeTruthy();
+});
+
+test('only loads an ad when the original English article matches the URL', () => {
+  window.history.replaceState({}, '', '/article/tulsi');
+  const optIn = () => applyChoice({ analytics: false, ads: true }, true);
+  optIn();
+  expect(ads()).toBeNull();
+  document.body.setAttribute('data-ad-page', '/article/tulsi');
+  document.documentElement.lang = 'or';
+  optIn();
+  expect(ads()).toBeNull();
+  document.documentElement.lang = 'en';
+  optIn();
+  expect(ads()).toBeTruthy();
 });

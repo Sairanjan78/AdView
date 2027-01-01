@@ -7,6 +7,7 @@ import brand from '../../config/brand';
 const AdvertisingDisclosurePage = () => (
   <LegalPage
     title="Advertising Disclosure"
+    lastUpdated="1 January 2027"
     intro={`How advertising supports ${brand.name}.`}
     description="How BlogSphere Mag is funded: Google AdSense ads, clearly labelled and kept separate from articles, and how we disclose sponsored or affiliate content."
     sections={[
@@ -16,7 +17,7 @@ const AdvertisingDisclosurePage = () => (
         body: (
           <>
             <p>
-              <BrandName /> is free to read because it shows advertising, served by Google AdSense. Ads are clearly
+              <BrandName /> is free to read. The English homepage and original articles may show Google AdSense ads after consent where eligible. Ads are clearly
               labelled "Advertisement" and are kept separate from article content.
             </p>
             <p>

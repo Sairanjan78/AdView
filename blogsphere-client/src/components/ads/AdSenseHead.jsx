@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { loadAdSenseScript } from '../../config/ads';
+import { adPageReady, isAdRoute, loadAdSenseScript } from '../../config/ads';
 import './Privacy.css';
 
 const storage = 'bsm-privacy-v1';
@@ -28,7 +28,7 @@ function removeOptionalCookies() {
 
 export function applyChoice(choice, allowedRegion) {
   const stats = choice.analytics === true && !navigator.globalPrivacyControl;
-  const ads = choice.ads === true && allowedRegion === true && !navigator.globalPrivacyControl;
+  const ads = choice.ads === true && allowedRegion === true && adPageReady() && !navigator.globalPrivacyControl;
   window.bsmAdsAllowed = ads;
   window.gtag?.('consent', 'update', {
     analytics_storage: stats ? 'granted' : 'denied',
@@ -84,11 +84,30 @@ export default function AdSenseHead() {
     return () => { active = false; clearTimeout(timer); abort.abort(); };
   }, [privateRoute, open]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (region === null) return;
-    if (privateRoute && window.bsmAdsAllowed) { window.location.reload(); return; }
-    applyChoice(privateRoute ? empty : choice || empty, region);
-  }, [choice, region, privateRoute]);
+    const settings = privateRoute ? empty : choice || empty;
+    const syncPage = () => {
+      const excluded = !isAdRoute() || Boolean(document.querySelector('[data-ad-free]'));
+      const loaded = document.querySelector('script[src*="adsbygoogle.js"]');
+      applyChoice(settings, region && !excluded);
+      // Removing an executed script cannot stop Auto ads. Discard its document
+      // on client-side navigation to a page that must stay ad-free.
+      if (excluded && loaded) window.location.reload();
+      return excluded || adPageReady();
+    };
+    if (syncPage() || !region || !settings.ads) return;
+    // A lazy route or API response may still be loading. Wait for the
+    // matching article or featured story before loading any advertising.
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    const observer = new MutationObserver(() => {
+      if (syncPage()) observer.disconnect();
+    });
+    observer.observe(main, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['data-ad-page', 'data-ad-free'] });
+    return () => observer.disconnect();
+  }, [choice, region, privateRoute, pathname]);
 
   function save(options) {
     const next = {
@@ -114,7 +133,7 @@ export default function AdSenseHead() {
       <strong>Privacy choices</strong>
       <p>{gpc ? 'Your browser’s privacy signal keeps optional tracking off.' :
         'We use essential storage for site features. Choose whether to allow Google Analytics' +
-        (region ? ' and personalised Google ads.' : '. Advertising is off.')}
+        (region ? ' and personalised Google ads on eligible English pages.' : '. Advertising is off.')}
         {' '}<a href="/cookie-policy">Cookie policy</a></p>
       {detail && !gpc && <div className="privacy-options">
         <label><input type="checkbox" checked={draft.analytics} onChange={e => setDraft({ ...draft, analytics: e.target.checked })} /> Analytics</label>

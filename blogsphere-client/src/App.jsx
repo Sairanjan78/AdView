@@ -1,11 +1,8 @@
 import React, { Suspense, lazy } from 'react';
-import { LANGUAGES } from './i18n/languages';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
-import { SiteTranslation } from './components/layout/LanguageSwitcher';
-import LanguageHint from './components/layout/LanguageHint';
 import Footer from './components/layout/Footer';
 import ScrollManager from './components/layout/ScrollManager';
 import Seo from './components/seo/Seo';
@@ -67,8 +64,6 @@ function App() {
           <AdSenseHead />
           <div className="page-wrapper">
             <Navbar />
-            <LanguageHint />
-            <SiteTranslation />
             <main className="page-content" id="main-content">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
@@ -81,8 +76,6 @@ function App() {
                   <Route path="/categories/:slug"    element={<ExplorePage />} />
                   <Route path="/saved"               element={<SavedPage />} />
                   <Route path="/search"              element={<SearchPage />} />
-                  {LANGUAGES.filter(([lang]) => lang !== 'en').map(([lang]) =>
-                    <Route key={lang} path={'/' + lang + '/article/:slug'} element={<ArticleDetailPage />} />)}
                   <Route path="/article/:slug"       element={<ArticleDetailPage />} />
                   <Route path="/writer/:username"    element={<WriterProfilePage />} />
                   <Route path="/about"               element={<AboutPage />} />

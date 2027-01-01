@@ -102,7 +102,7 @@ const HomePage = () => {
         }}
       />
 
-      <div className="container edition">
+      <div className="container edition" data-ad-free={noArticles ? true : undefined}>
         <nav className="edition__topics" id="categories" aria-label="Browse categories">
           <span>{storyText('In this magazine')}</span>
           {categories.map(cat => (
@@ -116,7 +116,7 @@ const HomePage = () => {
         </nav>
         {leadLoading && <div aria-label="Loading featured article" className="edition__loading skeleton" />}
         {lead && (
-          <section className="spotlight" aria-label="Featured stories">
+          <section data-ad-page="/" className="spotlight" aria-label="Featured stories">
             <div key={lead.slug} className="spotlight__body" aria-live="polite" aria-atomic="true">
               <div className="spotlight__kicker">
                 <span className="notranslate" {...localText}>{ui.featured}</span>

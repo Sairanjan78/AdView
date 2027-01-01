@@ -5,7 +5,6 @@ import SearchBar from '../search/SearchBar';
 import Button from '../ui/Button';
 import Avatar from '../ui/Avatar';
 import BrandMark, { homeLabel } from './BrandMark';
-import LanguageSwitcher from './LanguageSwitcher';
 import ReadingSettings from './ReadingSettings';
 import { localText } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
@@ -126,7 +125,6 @@ const Navbar = () => {
 
           {/* Desktop actions */}
           <div className="navbar__actions">
-            <LanguageSwitcher className="navbar__lang" />
             {isAuthenticated ? (
               <>
                 <Button to="/write" variant="primary" size="sm" icon={<LuPenLine />} className="navbar__write-btn">Write</Button>
@@ -172,7 +170,6 @@ const Navbar = () => {
         {/* Any link tap closes the drawer, including one to the page already open */}
         <div className="navbar-drawer__inner" onClick={e => { if (e.target.closest('a')) closeMenu(); }}>
           <SearchBar variant="page" />
-          <LanguageSwitcher className="navbar-drawer__lang" />
 
           <nav className="navbar-drawer__links notranslate" {...localText} aria-label="Mobile navigation">
             {NAV_LINKS.map(({ to, label, exact }) => (

@@ -11,7 +11,14 @@ const loadAdSlot = (env) => {
   return AdSlot;
 };
 
+beforeEach(() => {
+  document.documentElement.lang = 'en';
+  document.body.setAttribute('data-ad-page', '/');
+});
 afterEach(() => {
+  window.history.replaceState({}, '', '/');
+  document.body.removeAttribute('data-ad-page');
+  document.documentElement.removeAttribute('lang');
   delete process.env.REACT_APP_ADSENSE_CLIENT;
   document.head.querySelectorAll(SCRIPT).forEach(s => s.remove());
   delete window.adsbygoogle;
@@ -56,4 +63,14 @@ test('renders nothing without a slot id even when the client is set', () => {
   const Ad = loadAdSlot({ REACT_APP_ADSENSE_CLIENT: 'ca-pub-1234567890123456' });
   const { container } = render(<Ad slot="" />);
   expect(container).toBeEmptyDOMElement();
+});
+
+test('a previous grant does not create a unit on a legacy language route', () => {
+  const Ad = loadAdSlot({ REACT_APP_ADSENSE_CLIENT: 'ca-pub-1234567890123456' });
+  window.history.replaceState({}, '', '/or/article/tulsi');
+  window.bsmAdsAllowed = true;
+  const { container } = render(<Ad slot="1111111111" />);
+  expect(container).toBeEmptyDOMElement();
+  expect(document.head.querySelector(SCRIPT)).toBeNull();
+  expect(window.adsbygoogle).toBeUndefined();
 });

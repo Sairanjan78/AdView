@@ -12,6 +12,7 @@
  *   sleeping API never leaves crawlers with an empty page or a 503 sitemap.
  * Humans get the normal React app untouched.
  */
+import originalPaths from '../src/i18n/originalPath.js';
 import cards from '../src/utils/storyCard.js';
 import extras from '../src/utils/articleExtras.js';
 import coverDescriptions from '../src/config/coverDescriptions.json';
@@ -442,6 +443,12 @@ export async function onRequest(context) {
     return new Response(response.body, { status: response.status, headers });
   }
 
+  const original = originalPaths.originalPath(url.pathname);
+  if (original) return Response.redirect(url.origin + original + url.search, 301);
+  if (url.pathname.startsWith('/editions/')) {
+    return new Response(null, { status: 410, headers: { 'X-Robots-Tag': 'noindex' } });
+  }
+
   if (STATIC.test(url.pathname) || !['GET', 'HEAD'].includes(request.method)) return next();
 
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
@@ -451,13 +458,6 @@ export async function onRequest(context) {
   const accept = request.headers.get('accept') || '';
   const isBot = BOTS.test(ua);
   const wantsHtml = !accept || /text\/html|\*\/\*/.test(accept);
-
-  if (/^\/(or|hi|bn|te|ta|mr|gu|kn|ml|pa|as|ur|ne|sa|mai|kok|doi|mni-Mtei|sd)\/article\/[a-z0-9-]+$/.test(path)) {
-    const response = await next();
-    const headers = new Headers(response.headers);
-    headers.set('X-Robots-Tag', 'noindex, follow');
-    return new Response(response.body, { status: response.status, headers });
-  }
 
   // Unknown routes: 404 + noindex for everyone (files with an extension, e.g. a
   // google-site-verification .html file, are left to the static server)
