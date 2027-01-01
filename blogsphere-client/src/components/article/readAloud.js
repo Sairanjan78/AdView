@@ -14,7 +14,7 @@ export function englishVoice() {
 export function playArticle(audio, path, onMode, onFinish) {
   const synth = window.speechSynthesis;
   let stopped = false;
-  let line, timer;
+  let line, timer, request, recordingUrl;
   let triedSpeech = false;
   let triedAudio = false;
 
@@ -28,10 +28,12 @@ export function playArticle(audio, path, onMode, onFinish) {
       synth.cancel();
     }
     if (triedAudio) {
-      audio.onended = audio.onerror = null;
+      request?.abort();
+      audio.onended = audio.onerror = audio.onplaying = null;
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
+      if (recordingUrl) URL.revokeObjectURL(recordingUrl);
     }
   }
   function finish(message = '') {
@@ -59,20 +61,44 @@ export function playArticle(audio, path, onMode, onFinish) {
     timer = setTimeout(() => finish('Audio couldn’t load. Check your connection or enable an English text-to-speech voice.'), 3000);
     retryVoice();
   }
-  function recording() {
+  async function recording() {
     if (stopped) return;
     if (triedAudio || !path) return finish('Audio couldn’t load. Check your connection and tap Listen again.');
     triedAudio = true;
+    // Some hosts deliver the entire MP3 even for byte-range requests.
+    // A local object URL lets the player seek on those connections too.
+    if (window.fetch && URL.createObjectURL && window.AbortController) {
+      request = new AbortController();
+      onMode('loading');
+      timer = setTimeout(() => request.abort(), 45000);
+      try {
+        const response = await window.fetch(path, { signal: request.signal });
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/')) {
+          throw Error('Recording unavailable');
+        }
+        const blob = await response.blob();
+        if (stopped) return;
+        recordingUrl = URL.createObjectURL(blob);
+      } catch {
+        clearTimeout(timer);
+        return audioFailed();
+      }
+      clearTimeout(timer);
+    }
     onMode('recording');
-    // Start from the tap itself so mobile browsers allow media playback.
     audio.onended = () => finish();
     audio.onerror = audioFailed;
-    audio.src = path;
+    audio.src = recordingUrl || path;
     audio.play()?.catch(error => {
       if (stopped || !audio.onerror) return;
-      // A delayed switch from speech can require an explicit second gesture.
+      // Delayed playback can require an explicit second gesture.
       // Leave the native audio controls available in that case.
-      if (error.name !== 'NotAllowedError') audioFailed();
+      if (error.name !== 'NotAllowedError') return audioFailed();
+      onMode('manual');
+      audio.onplaying = () => {
+        audio.onplaying = null;
+        if (!stopped) onMode('recording');
+      };
     });
   }
   function speak(voice) {

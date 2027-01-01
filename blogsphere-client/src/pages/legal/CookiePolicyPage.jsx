@@ -28,7 +28,7 @@ const CookiePolicyPage = () => (
             When you choose a theme, article font or text size, this browser saves your choices in
             local storage under <strong>bsm-reading</strong>. Use Reset in the Aa menu to remove them.
             When a writer enables autosave, this browser stores up to five local draft versions under bsm-versions. Writers can clear them in the editor. Selecting Save stores the title, link and reading position in <strong>bsm-saved-v1</strong>.
-            Remove an article from your reading list to clear its entry. Listen uses a local English voice when available. Otherwise, it streams a computer-generated recording from this site when you press Listen.
+            Remove an article from your reading list to clear its entry. Listen uses a local English voice when available. Otherwise, it loads a computer-generated recording from this site when you press Listen.
           </p>
         ),
       },

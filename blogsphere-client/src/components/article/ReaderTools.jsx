@@ -108,8 +108,10 @@ export default function ReaderTools({ article }) {
     <button type="button" onClick={listen}>
       {mode ? <LuSquare /> : <LuVolume2 />} {storyText(mode ? 'Stop' : 'Listen')}
     </button>
-    <audio ref={audio} controls preload="none" hidden={mode !== 'recording'}
+    <audio ref={audio} controls preload="none" hidden={mode !== 'recording' && mode !== 'manual'}
       aria-label="English article narration" />
+    {mode === 'manual' && <small role="status">Tap Play on the audio player to start listening.</small>}
+    {mode === 'loading' && <small role="status">Loading audio…</small>}
     {mode === 'waiting' && <small role="status">Checking for an English voice…</small>}
     {warning && <small role="status">{storyText(warning)}</small>}
   </div>;

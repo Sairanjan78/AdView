@@ -96,3 +96,35 @@ test('after stop, late callbacks cannot restart audio', () => {
   expect(synth.speak).toHaveBeenCalledTimes(1);
   expect(audio.play).not.toHaveBeenCalled();
 });
+
+test('buffers a seekable recording only on demand and releases it on stop', async () => {
+  jest.useRealTimers();
+  const originalFetch = window.fetch;
+  const originalCreate = URL.createObjectURL;
+  const originalRevoke = URL.revokeObjectURL;
+  const blob = new Blob(['mp3'], { type: 'audio/mpeg' });
+  try {
+    window.fetch = jest.fn().mockResolvedValue({
+      ok: true, headers: { get: () => 'audio/mpeg' }, blob: async () => blob,
+    });
+    URL.createObjectURL = jest.fn(() => 'blob:recording');
+    URL.revokeObjectURL = jest.fn();
+    const stop = playArticle(audio, '/story.mp3', mode, finish);
+    expect(mode).toHaveBeenCalledWith('loading');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
+    expect(audio.src).toBe('blob:recording');
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    stop();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recording');
+    const cancel = playArticle(audio, '/story.mp3', mode, finish);
+    cancel();
+    expect(window.fetch.mock.calls[1][1].signal.aborted).toBe(true);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(audio.play).toHaveBeenCalledTimes(1);
+  } finally {
+    window.fetch = originalFetch;
+    URL.createObjectURL = originalCreate;
+    URL.revokeObjectURL = originalRevoke;
+  }
+});
