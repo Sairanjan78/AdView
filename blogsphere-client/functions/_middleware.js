@@ -12,6 +12,7 @@
  *   sleeping API never leaves crawlers with an empty page or a 503 sitemap.
  * Humans get the normal React app untouched.
  */
+import cards from '../src/utils/storyCard.js';
 import extras from '../src/utils/articleExtras.js';
 import coverDescriptions from '../src/config/coverDescriptions.json';
 
@@ -36,7 +37,7 @@ const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|facebot|embedly|quora l
 
 // Routes the React app knows (keep in sync with src/App.jsx). Anything else is a 404.
 const KNOWN_ROUTES = new Set([
-  '/', '/explore', '/trending', '/latest', '/categories', '/search', '/about', '/write', '/settings/profile',
+  '/', '/saved', '/explore', '/trending', '/latest', '/categories', '/search', '/about', '/write', '/settings/profile',
   '/editorial-policy', '/contact', '/privacy-policy', '/terms', '/cookie-policy', '/advertising-disclosure', '/writer-monetization-policy',
   '/register', '/login', '/forgot-password', '/reset-password',
 ]);
@@ -262,6 +263,7 @@ const renderArticle = async (html, slug, ctx) => {
         {
           '@type': 'BlogPosting',
           headline: a.title,
+          citation: extras.evidenceFor(a)?.url,
           description,
           image: a.coverImage ? [shareImage(a.coverImage)] : undefined,
           datePublished: published,
@@ -298,6 +300,7 @@ const renderArticle = async (html, slug, ctx) => {
       `<p>${byline}${published ? ` · <time datetime="${esc(published)}">${esc(new Date(published).toDateString())}</time>` : ''}</p>`,
       a.coverImage ? `<img src="${esc(a.coverImage)}" alt="${esc(coverDescriptions[a.coverImage] || a.title)}">` : '',
       '</header>',
+      extras.sourceMarkup(a, esc),
       extras.responsiveBody(safeHtml(a.content)),
       '</article>',
       related.length ? `<aside><h2>Related articles</h2>${articleList(related)}</aside>` : '',
@@ -398,6 +401,19 @@ export async function onRequest(context) {
     return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
   }
 
+  if (url.pathname === '/front-page.json') {
+    const pages = await Promise.all(['/articles/featured?limit=3', '/articles/trending?limit=5', '/articles?limit=9']
+      .map(path => getJson(path, context)));
+    if (!pages.every(p => Array.isArray(p?.data?.articles))) {
+      return new Response(null, { status: 503, headers: { 'cache-control': 'no-store' } });
+    }
+    const [featured, trending, latest] = pages.map(p => p.data.articles
+      .filter(a => a.status === 'published').map(cards.brief));
+    return Response.json({ featured, trending, latest }, {
+      headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120', 'X-Robots-Tag': 'noindex' },
+    });
+  }
+
   if (url.pathname === '/privacy-region') {
     // Only a policy flag is returned. Do not store or expose the visitor's location.
     const country = request.cf?.country;
@@ -463,7 +479,7 @@ export async function onRequest(context) {
 
   // Search results only repeat other pages: keep them out of the index for every crawler,
   // including ones that don't run JavaScript (the React page also sets a robots meta tag)
-  if (/^\/(search)\/?$/.test(path)) {
+  if (/^\/(search|saved)\/?$/.test(path)) {
     const response = await next();
     const h = new Headers(response.headers);
     h.set('X-Robots-Tag', 'noindex, follow');

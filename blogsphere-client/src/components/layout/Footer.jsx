@@ -9,6 +9,7 @@ import './Footer.css';
 const FOOTER_LINKS = {
   Read: [
     { label: 'Home',         to: '/' },
+    { label: 'Reading list', to: '/saved' },
     { label: 'Explore',      to: '/explore' },
     // Sections of the home page; their "See all" links lead on to the full pages
     { label: 'Trending',     to: '/#trending' },

@@ -18,7 +18,7 @@ export function quantity(line, factor) {
 }
 export default function RecipeCard({ recipe }) {
   const [factor, setFactor] = useState(1);
-  return <section className="cooking" id="recipe" aria-label="Recipe card">
+  return <section lang="en" dir="ltr" className="cooking" id="recipe" aria-label="Recipe card">
     <div className="cooking-heading">
       <h2>{recipe.name}</h2>
       <button type="button" onClick={() => window.print()}><LuPrinter aria-hidden="true" /> Print recipe</button>

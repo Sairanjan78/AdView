@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { imageSet } from '../../utils/articleExtras';
+import { imageSet } from '../../utils/imageSet';
 import { getWikimediaThumbnail } from '../../utils/wikimediaThumbnail';
 
 /**

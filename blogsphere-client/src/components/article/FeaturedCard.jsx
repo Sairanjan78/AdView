@@ -1,3 +1,5 @@
+import { articlePath } from '../../i18n/languages';
+import { storyText } from '../../i18n/StoryText';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LuArrowRight, LuClock } from 'react-icons/lu';
@@ -38,7 +40,7 @@ const FeaturedCard = ({ article, size = 'md', headingLevel = 'h2', priority = fa
         </Link>
 
         <Heading className="featured-card__title">
-          <Link to={`/article/${slug}`} className="featured-card__link">{title}</Link>
+          <Link to={articlePath(slug)} className="featured-card__link">{storyText(title)}</Link>
         </Heading>
 
         {size !== 'sm' && excerpt && <p className="featured-card__excerpt line-clamp-2">{excerpt}</p>}

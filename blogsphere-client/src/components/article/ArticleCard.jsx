@@ -1,3 +1,4 @@
+import { articlePath } from '../../i18n/languages';
 import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -18,7 +19,7 @@ const ArticleCard = ({ article, className = '', headingLevel = 3 }) => {
 
   return (
     <article className={`article-card animate-fadeInUp ${className}`.trim()}>
-      <Link to={`/article/${slug}`} className="article-card__cover" tabIndex={-1} aria-hidden="true">
+      <Link to={articlePath(slug)} className="article-card__cover" tabIndex={-1} aria-hidden="true">
         <CoverImage src={cover} width={1600} height={1000} loading="lazy" decoding="async" />
       </Link>
 
@@ -28,7 +29,7 @@ const ArticleCard = ({ article, className = '', headingLevel = 3 }) => {
         </Link>
 
         <Heading className="article-card__title">
-          <Link to={`/article/${slug}`} className="article-card__title-link">{storyText(title)}</Link>
+          <Link to={articlePath(slug)} className="article-card__title-link">{storyText(title)}</Link>
         </Heading>
 
         {excerpt && <p className="article-card__excerpt line-clamp-2">{storyText(excerpt)}</p>}

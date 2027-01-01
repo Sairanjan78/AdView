@@ -11,6 +11,7 @@ module.exports = function publishEditions(buildDir) {
     const lang = /^([A-Za-z-]+)\.json\.gz$/.exec(file)?.[1];
     if (!lang) continue;
     const pack = JSON.parse(gunzipSync(fs.readFileSync(path.join(root, file))));
+    Object.assign(pack.titles, require('./reader-labels.json')[lang]);
     const dir = path.join(buildDir, 'editions', lang);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir,'titles.json'),JSON.stringify(pack.titles));

@@ -1,0 +1,11 @@
+.reading-tools { display: flex; gap: .5rem; margin-top: .9rem; align-items: center; flex-wrap: wrap; }
+.reading-tools button, .reading-tools a, .saved-stories button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--border-strong); border-radius: 2rem; font-weight: 600; color: var(--text-secondary); font-size: .87rem; }
+.reading-tools button[aria-pressed="true"],.reading-tools button:hover,.saved-stories button:hover { color: var(--accent); background:var(--accent-soft); }
+.reading-tools small { flex-basis: 100%; }
+.reading-progress { height: 3px; position: fixed; left: 0; right: 0; top: 0; transform-origin: left; transform: scaleX(0); z-index: 1100; background: var(--accent); pointer-events: none; }
+.saved-stories { max-width: 48rem; margin: 3rem auto; min-height: 50vh; }
+.saved-stories p { margin: .8rem 0 1.2rem; color: var(--text-secondary); }
+.saved-stories li { display: flex; gap: .8rem; align-items: center; padding: 1.1rem 0; border-top: 1px solid var(--border-strong); }
+.saved-stories li a { flex: 1; font-size: 1.15rem; line-height: 1.45; font-weight: 600; }
+.saved-stories small { display: block; font-weight: 400; color: var(--text-muted); margin-top: .25rem; }
+@media print { .reading-tools,.reading-progress {display:none} }
