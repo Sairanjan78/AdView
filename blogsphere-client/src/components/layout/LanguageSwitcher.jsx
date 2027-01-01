@@ -13,7 +13,7 @@ export function SiteTranslation() {
 
   useEffect(() => {
     setRetry(false);
-    if (locale === 'en' || pathname.includes('/article/')) return undefined;
+    if (locale === 'en' || pathname === '/saved' || pathname.includes('/article/')) return undefined;
     const main = document.getElementById('main-content');
     if (!main) return undefined;
     let stopWatching;

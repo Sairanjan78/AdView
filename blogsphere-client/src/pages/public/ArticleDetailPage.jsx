@@ -1,6 +1,7 @@
+import { titles } from '../../i18n/catalog';
 import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import { useEdition } from '../../i18n/useEdition';
-import { locale, localText, switchLanguage } from '../../i18n/languages';
+import { articlePath, locale, localText, switchLanguage } from '../../i18n/languages';
 import { ui } from '../../i18n/labels';
 import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -14,8 +15,9 @@ import CategoryIcon from '../../components/ui/CategoryIcon';
 import coverDescriptions from '../../config/coverDescriptions.json';
 import CoverImage from '../../components/ui/CoverImage';
 import HealthEvidence from '../../components/article/HealthEvidence';
+import ReaderTools from '../../components/article/ReaderTools';
 import RecipeCard from '../../components/article/RecipeCard';
-import { recipeGraph, recipeFor, responsiveBody } from '../../utils/articleExtras';
+import { evidenceFor, recipeGraph, recipeFor, responsiveBody } from '../../utils/articleExtras';
 import { authorBio, isFounder } from '../../utils/authorBio';
 import brand from '../../config/brand';
 import Seo from '../../components/seo/Seo';
@@ -124,7 +126,7 @@ const ShareBar = ({ title }) => {
 
   return (
     <div className="article-share">
-      <span className="article-share__label">Share</span>
+      <span className="article-share__label">{storyText('Share')}</span>
       <a
         href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
         target="_blank" rel="noopener noreferrer"
@@ -215,8 +217,8 @@ const ArticleDetailPage = () => {
     <>
       <Seo
         noindex={window.location.pathname.startsWith('/' + locale + '/article/')}
-        title={article.seoTitle || title}
-        description={excerpt}
+        title={titles[title] || article.seoTitle || title}
+        description={titles[excerpt] || excerpt}
         path={`/article/${article.slug}`}
         image={cover || undefined}
         imageAlt={cover ? coverAlt : undefined}
@@ -233,6 +235,7 @@ const ArticleDetailPage = () => {
           '@graph': [{
           '@type': 'BlogPosting',
           headline: title,
+          citation: evidenceFor(article)?.url,
           description: excerpt,
           image: cover ? [cover] : undefined,
           datePublished: new Date(publishedAt).toISOString(),
@@ -298,8 +301,9 @@ const ArticleDetailPage = () => {
                 </span>
               </span>
             </Link>
-            <ShareBar title={title} />
+            <ShareBar title={titles[title] || title} />
           </div>
+          <ReaderTools key={article.slug} article={article} />
         </header>
 
         {cover && (
@@ -309,7 +313,7 @@ const ArticleDetailPage = () => {
         )}
 
         <div className="article-detail__content container" id="article-content">
-          {recipe && <p className="source-check"><a href="#recipe">Jump to printable recipe</a></p>}
+          {recipe && <p className="source-check"><a href="#recipe">{locale === 'en' ? 'Jump to printable recipe' : storyText('Print recipe in English')}</a></p>}
           {toc.length >= 3 && (
             <nav className="article-toc notranslate" {...textProps} aria-label="In this article">
               <strong className="article-toc__title notranslate" {...localText}>{ui.contents}</strong>
@@ -344,27 +348,27 @@ const ArticleDetailPage = () => {
           <AdSlot key={`end-${article.slug}`} slot={AD_SLOTS.articleEnd} />
 
           <div className="article-detail__end-share">
-            <span>Enjoyed this story? Pass it on.</span>
-            <ShareBar title={title} />
+            <span>{storyText('Enjoyed this story? Pass it on.')}</span>
+            <ShareBar title={titles[title] || title} />
           </div>
 
           <aside className="article-detail__author-card" aria-label="About the author">
             <Avatar src={author.avatar} name={author.name} size="xl" verified={author.verified} />
             <div className="article-detail__author-card-body">
-              <span className="article-detail__author-card-label">Written by</span>
+              <span className="article-detail__author-card-label">{storyText('Written by')}</span>
               <Link to={`/writer/${author.username}`} className="article-detail__author-card-name">{storyText(author.name)}</Link>
-              {authorBio(author) && <p className="article-detail__author-card-bio">{authorBio(author)}</p>}
-              <Button to={`/writer/${author.username}`} variant="outline" size="sm">More from {author.name.split(' ')[0]}</Button>
-              {isFounder(author) && <Link to="/about#author" className="article-detail__author-card-about">About the author</Link>}
+              {authorBio(author) && <p className="article-detail__author-card-bio">{storyText(authorBio(author))}</p>}
+              <Button to={`/writer/${author.username}`} variant="outline" size="sm">{storyText('More by this author')}</Button>
+              {isFounder(author) && <Link to="/about#author" className="article-detail__author-card-about">{storyText('About the author')}</Link>}
             </div>
           </aside>
 
           {related && related.length > 0 && (
             <nav className="article-related" aria-label={`More in ${category.name}`}>
-              <h2 className="article-related__title">More in {storyText(category.name)}</h2>
+              <h2 className="article-related__title">{storyText('Related articles')} · {storyText(category.name)}</h2>
               <ul>
                 {related.map(a => (
-                  <li key={a.slug}><Link to={`/article/${a.slug}`}>{storyText(a.title)}</Link></li>
+                  <li key={a.slug}><Link to={articlePath(a.slug)}>{storyText(a.title)}</Link></li>
                 ))}
               </ul>
             </nav>

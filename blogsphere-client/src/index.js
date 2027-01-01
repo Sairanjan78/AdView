@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { loadTitles } from './i18n/StoryText';
+import { loadTitles } from './i18n/catalog';
 import App from './App';
 import { applyLanguageFont } from './i18n/languages';
 

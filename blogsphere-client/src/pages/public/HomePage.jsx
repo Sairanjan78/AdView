@@ -1,3 +1,4 @@
+import { articlePath } from '../../i18n/languages';
 import { readDuration, storyDate, storyText } from '../../i18n/StoryText';
 import { BrandName } from '../../components/layout/BrandMark';
 import { localText } from '../../i18n/languages';
@@ -28,22 +29,41 @@ import './HomePage.css';
 const shortNames = { food: 'Food', arts: 'Culture', health: 'Health' };
 const toArticles = res => (res?.data?.articles || []).map(normalizeArticle);
 
+async function loadFrontPage() {
+  try {
+    const response = await fetch('/front-page.json');
+    if (!response.ok) throw new Error('Front page unavailable');
+    const cards = await response.json();
+    return {
+      featured: cards.featured.map(normalizeArticle),
+      trending: cards.trending.map(normalizeArticle),
+      latest: cards.latest.map(normalizeArticle),
+    };
+  } catch {
+    // The development server and non-Cloudflare hosts can use the API directly.
+    const [featured, trending, latest] = await Promise.all([
+      articleApi.getFeatured({ limit: 3 }).then(toArticles).catch(() => []),
+      articleApi.getTrending({ limit: 5 }).then(toArticles).catch(() => []),
+      articleApi.getArticles({ limit: 9 }).then(toArticles),
+    ]);
+    return { featured, trending, latest };
+  }
+}
+
 const initial = (() => {
   try {
     const cards = JSON.parse(document.getElementById('__FIRST_STORIES__').textContent);
     return Object.fromEntries(Object.entries(cards).map(([key, list]) => [key, list.map(normalizeArticle)]));
-  } catch { return {}; }
+  } catch { return null; }
 })();
 
 const HomePage = () => {
   const { isWriter } = useAuth();
   const { menu: categories } = useCategories();
-  const { data: featured, loading: featuredLoading } =
-    useApi(() => articleApi.getFeatured({ limit: 3 }).then(toArticles), [], initial.featured);
-  const { data: trending, loading: trendingLoading } =
-    useApi(() => articleApi.getTrending({ limit: 5 }).then(toArticles), [], initial.trending);
-  const { data: latest, loading: latestLoading, error: latestError } =
-    useApi(() => articleApi.getArticles({ limit: 9 }).then(toArticles), [], initial.latest);
+  const { data, loading: latestLoading, error: latestError } = useApi(loadFrontPage, [], initial);
+  const { featured, trending, latest } = data || {};
+  const featuredLoading = latestLoading;
+  const trendingLoading = latestLoading;
   const { data: writers } = useApi(() =>
     writerApi.getWriters({ limit: 4 }).then(res => (res?.data?.writers || []).map(normalizeWriter))
   );
@@ -102,19 +122,19 @@ const HomePage = () => {
                 <span className="notranslate" {...localText}>{ui.featured}</span>
                 <Link to={`/categories/${lead.category.slug}`}>{storyText(lead.category.name)}</Link>
               </div>
-              <h1><Link to={`/article/${lead.slug}`}>{storyText(lead.title)}</Link></h1>
+              <h1><Link to={articlePath(lead.slug)}>{storyText(lead.title)}</Link></h1>
               <p>{storyText(lead.excerpt)}</p>
               <div className="spotlight__by">
                 <Link to={`/writer/${lead.author.username}`}>{storyText(lead.author.name)}</Link>
                 <time dateTime={toIsoDate(lead.publishedAt)}>{storyDate(lead.publishedAt)}</time>
                 <span>{readDuration(lead.readTime)}</span>
               </div>
-              <Link className="spotlight__read notranslate" {...localText} to={`/article/${lead.slug}`}>
+              <Link className="spotlight__read notranslate" {...localText} to={articlePath(lead.slug)}>
                 {ui.read} <LuArrowRight aria-hidden="true" size={18} />
               </Link>
             </div>
             <div className="spotlight__photo">
-              <Link to={`/article/${lead.slug}`} tabIndex={-1} aria-hidden="true">
+              <Link to={articlePath(lead.slug)} tabIndex={-1} aria-hidden="true">
                 <CategoryIcon icon={lead.category.icon} size={80} />
                 <CoverImage key={lead.slug} src={lead.cover} width={1280} height={900} loading="eager" fetchPriority="high" />
               </Link>
@@ -330,7 +350,7 @@ const TrendingItem = ({ article, rank }) => (
         <CategoryIcon icon={article.category.icon} size={13} /> {storyText(article.category.name)}
       </Link>
       <h3 className="trending-item__title">
-        <Link to={`/article/${article.slug}`}>{storyText(article.title)}</Link>
+        <Link to={articlePath(article.slug)}>{storyText(article.title)}</Link>
       </h3>
       <div className="trending-item__meta">
         <span>{storyText(article.author.name)}</span>
@@ -343,7 +363,7 @@ const TrendingItem = ({ article, rank }) => (
 
 const LatestItem = ({ article }) => (
   <div className="latest-item">
-    <Link to={`/article/${article.slug}`} className="latest-item__thumb" tabIndex={-1} aria-hidden="true">
+    <Link to={articlePath(article.slug)} className="latest-item__thumb" tabIndex={-1} aria-hidden="true">
       <CoverImage src={article.cover} width={400} height={300} loading="lazy" decoding="async" />
     </Link>
     <div className="latest-item__body">
@@ -351,7 +371,7 @@ const LatestItem = ({ article }) => (
         <CategoryIcon icon={article.category.icon} size={13} /> {storyText(article.category.name)}
       </Link>
       <h3 className="latest-item__title line-clamp-2">
-        <Link to={`/article/${article.slug}`}>{storyText(article.title)}</Link>
+        <Link to={articlePath(article.slug)}>{storyText(article.title)}</Link>
       </h3>
       <time className="latest-item__time" dateTime={toIsoDate(article.publishedAt)}>
         {storyDate(article.publishedAt)}

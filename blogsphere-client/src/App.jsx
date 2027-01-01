@@ -22,6 +22,7 @@ const TrendingPage        = lazy(() => import('./pages/public/TrendingPage'));
 const LatestPage          = lazy(() => import('./pages/public/LatestPage'));
 const CategoriesPage      = lazy(() => import('./pages/public/CategoriesPage'));
 const SearchPage          = lazy(() => import('./pages/public/SearchPage'));
+const SavedPage = lazy(() => import('./pages/public/SavedPage'));
 const ArticleDetailPage   = lazy(() => import('./pages/public/ArticleDetailPage'));
 const WriterProfilePage   = lazy(() => import('./pages/public/WriterProfilePage'));
 const AboutPage           = lazy(() => import('./pages/public/AboutPage'));
@@ -78,6 +79,7 @@ function App() {
                   <Route path="/latest"              element={<LatestPage />} />
                   <Route path="/categories"          element={<CategoriesPage />} />
                   <Route path="/categories/:slug"    element={<ExplorePage />} />
+                  <Route path="/saved"               element={<SavedPage />} />
                   <Route path="/search"              element={<SearchPage />} />
                   {LANGUAGES.filter(([lang]) => lang !== 'en').map(([lang]) =>
                     <Route key={lang} path={'/' + lang + '/article/:slug'} element={<ArticleDetailPage />} />)}

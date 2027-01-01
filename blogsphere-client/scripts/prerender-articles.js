@@ -11,7 +11,7 @@
  * Called from scripts/postbuild-seo.js. Can also be run on its own: node scripts/prerender-articles.js
  */
 const fs = require('fs');
-const { recipeGraph, responsiveBody, imageSet } = require('../src/utils/articleExtras');
+const { sourceMarkup, evidenceFor, recipeGraph, responsiveBody, imageSet } = require('../src/utils/articleExtras');
 const coverDescriptions = require('../src/config/coverDescriptions.json');
 const coverAlt = a => coverDescriptions[a.coverImage] || a.title;
 const path = require('path');
@@ -98,6 +98,9 @@ const headTags = (a, site) => {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: a.title,
+    citation: evidenceFor(a)?.url,
+    articleSection: a.category,
+    wordCount: a.content?.replace(/<[^>]*>/g, " ").trim().split(/\s+/).length,
     description,
     image: a.coverImage ? [a.coverImage] : undefined,
     datePublished: published,
@@ -174,6 +177,7 @@ const bodyHtml = (a) => {
     `<p>${byline}${dates ? ` · ${dates}` : ''}</p>`,
     a.coverImage ? `<img ${imageSet(a.coverImage) ? 'srcset="' + esc(imageSet(a.coverImage)) + '" sizes="(max-width: 640px) 94vw, 1000px"' : ''} src="${esc(a.coverImage)}" alt="${esc(coverAlt(a))}" width="1600" height="900">` : '',
     '</header>',
+    sourceMarkup(a, esc),
     responsiveBody(safeHtml(a.content)),
     '</article></main>',
     '<footer><nav><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/cookie-policy">Cookie Policy</a> · <a href="/advertising-disclosure">Advertising Disclosure</a> · <a href="/writer-monetization-policy">Writer Monetization Policy</a></nav></footer>',
@@ -213,6 +217,9 @@ async function prerenderArticles({ log = console.log } = {}) {
 
   const shell = fs.readFileSync(shellPath, 'utf8');
   const outDir = path.join(buildDir, 'article');
+  fs.writeFileSync(path.join(buildDir,'story-index.json'), JSON.stringify(
+    articles.map(({ title, slug, category, tags }) => ({ title, slug, category, tags }))
+  ));
   fs.mkdirSync(outDir, { recursive: true });
   const written = [];
   articles.forEach((a) => {
@@ -228,8 +235,14 @@ async function prerenderArticles({ log = console.log } = {}) {
         const title = pack.titles[a.title] || a.title;
         const excerpt = pack.titles[a.excerpt] || a.excerpt;
         const tags = headTags(a, site).filter(tag => !tag.includes('application/ld+json'))
-          .map(tag => tag.startsWith('<title>') ? `<title>${esc(title)}</title>` : tag.replace('max-image-preview:large','noindex, follow'));
+          .map(tag => {
+            if (tag.startsWith('<title>')) return `<title>${esc(title)}</title>`;
+            if (/(?:og|twitter):title"/.test(tag)) return tag.replace(/content="[^"]*"/, () => 'content="' + esc(title) + '"');
+            if (tag.startsWith('<meta ') && /description"/.test(tag)) return tag.replace(/content="[^"]*"/, () => 'content="' + esc(excerpt) + '"');
+            return tag.replace('max-image-preview:large','noindex, follow');
+          });
         tags.push(`<script id="__EDITION__" type="application/json">${jsonForScript({ ...copy, lang, slug:a.slug })}</script>`);
+        tags.push(`<script id="__LOCAL_TEXT__" type="application/json">${jsonForScript(pack.titles)}</script>`);
         const page = injectHead(shell, tags).replace('lang="en"', `lang="${lang}"`)
           .replace(/<div id="root"><\/div>/, () => `<div id="root">${bodyHtml({ ...a, title, excerpt,
             content: '<p lang="en">Machine translation · <a href="/article/' + a.slug + '">English original</a></p>' + copy.content })}</div>`);
@@ -242,9 +255,7 @@ async function prerenderArticles({ log = console.log } = {}) {
     }
   });
   // Show the first stories before the API wakes up, and refresh in the background.
-  const brief = ({ _id, slug, title, excerpt, category, coverImage, publishedAt, readTime, author, views }) =>
-    ({ _id, slug, title, excerpt, category, coverImage, publishedAt, readTime, views,
-      author: { name: author?.name, username: author?.username, avatar: author?.avatar } });
+  const { brief } = require('../src/utils/storyCard');
   const sorted = [...articles].sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const cards = {
     latest: sorted.slice(0,9).map(brief),

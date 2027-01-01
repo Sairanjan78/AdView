@@ -8,13 +8,20 @@ import Seo from '../../components/seo/Seo';
 import { useAuth } from '../../context/AuthContext';
 import { articleApi } from '../../services/api';
 import useCategories from '../../hooks/useCategories';
+import WriterChecks, { StoryManager } from './WriterChecks';
 import BlockEditor from './BlockEditor';
 import { TEMPLATES, blocksToHtml, blocksFromHtml } from './articleBlocks';
 import './WritePage.css';
 
-const WritePage = () => {
+function WritePage() {
+  const [params] = useSearchParams();
+  const { user } = useAuth();
+  return <Editor key={(user?.username || '') + ':' + params.toString()} />;
+}
+
+const Editor = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, isWriter } = useAuth();
   const { categories: CATEGORIES } = useCategories();
 
   const [formData, setFormData] = useState({
@@ -31,24 +38,49 @@ const WritePage = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [searchParams] = useSearchParams();
   const [target, setTarget] = useState(null);
-  const editId = target?.slug === searchParams.get('edit') ? target.id : null;
+  const editSlug = searchParams.get('edit');
+  const draftSlug = searchParams.get('draft');
+  const importName = searchParams.get('import');
+  const editId = target && target.slug === (editSlug || draftSlug) ? target.id : null;
+  const [imported, setImported] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const waiting = (searchParams.has('import') && !imported) ||
+    ((searchParams.has('edit') || searchParams.has('draft')) && !editId);
+  const storeKey = 'bsm-versions:' + (user?.id || user?._id || user?.username) + ':' +
+    (editSlug || draftSlug || importName || 'new');
   const [mode, setMode] = useState('easy');
   const [blocks, setBlocks] = useState([]);
   const [preview, setPreview] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
 
-  // Edit mode: /write?import=<name>&edit=<slug> updates that existing article instead of creating a new one
+  const restore = data => {
+    const { title, seoTitle, category, excerpt, coverImage, tags, content } = data;
+    setFormData({ title, seoTitle: seoTitle || '', category, excerpt: excerpt || '',
+      coverImage: coverImage || '', tags: Array.isArray(tags) ? tags.join(', ') : tags || '', content });
+    setMode('html');
+    setBlocks(blocksFromHtml(content));
+  };
+
   useEffect(() => {
-    const slug = searchParams.get('edit');
-    if (!slug || !/^[a-z0-9-]{1,200}$/.test(slug)) return;
-    articleApi.getArticleBySlug(slug)
-      .then((res) => {
-        const id = res?.data?.article?._id || res?.data?.article?.id;
-        if (id) setTarget({ id, slug });
-        else setErrorMsg('Article to edit not found');
-      })
-      .catch((err) => setErrorMsg(err.message || 'Article to edit not found'));
-  }, [searchParams]);
+    const slug = editSlug || draftSlug;
+    if (!isAuthenticated || !slug) return;
+    if (!/^[a-z0-9-]{1,200}$/.test(slug) || (draftSlug && (importName || editSlug))) {
+      setErrorMsg('Invalid article link.');
+      return;
+    }
+    let active = true;
+    const request = draftSlug
+      ? articleApi.getMyArticles().then(r => r.data.articles.find(a => a.slug === slug && a.status === 'draft'))
+      : articleApi.getArticleBySlug(slug).then(r => r.data.article);
+    request.then(article => {
+      if (!active) return;
+      const id = article?._id || article?.id;
+      if (!id || !article.content || article.slug !== slug) throw new Error('Article to edit not found.');
+      if (!importName) restore(article);
+      setTarget({ id, slug });
+    }).catch(err => { if (active) setErrorMsg(err.message || 'Could not load this article.'); });
+    return () => { active = false; };
+  }, [isAuthenticated, draftSlug, editSlug, importName]);
 
   // Prefill from a prepared post file: /write?import=<name> loads /imports/<name>.json
   useEffect(() => {
@@ -71,6 +103,7 @@ const WritePage = () => {
           setMode('html');
           setBlocks(blocksFromHtml(d.content));
         }
+        setImported(true);
         setSuccessMsg('Post loaded. Review it, then publish.');
       })
       .catch((err) => setErrorMsg(err.message));
@@ -83,7 +116,8 @@ const WritePage = () => {
   };
 
   const handleSubmit = async (status = 'published') => {
-    if (searchParams.has('edit') && !editId) {
+    if (loading || submitted) return;
+    if (waiting || (status === 'draft' && editSlug)) {
       setErrorMsg('Wait for the original article to load before updating.');
       return;
     }
@@ -104,7 +138,7 @@ const WritePage = () => {
     try {
       const payload = {
         title: formData.title,
-        seoTitle: formData.seoTitle.trim() || undefined,
+        seoTitle: formData.seoTitle.trim(),
         category: formData.category,
         excerpt: formData.excerpt,
         coverImage: formData.coverImage || undefined,
@@ -116,6 +150,7 @@ const WritePage = () => {
       const res = editId
         ? await articleApi.updateArticle(editId, payload)
         : await articleApi.createArticle(payload);
+      setSubmitted(true);
       setSuccessMsg(
         editId
           ? 'Article updated successfully!'
@@ -126,7 +161,11 @@ const WritePage = () => {
 
       if (res?.data?.article?.slug) {
         setTimeout(() => {
-          navigate(`/article/${res.data.article.slug}`);
+          const slug = res.data.article.slug;
+          if (status === 'draft') {
+            if (draftSlug === slug) setSubmitted(false);
+            else navigate('/write?draft=' + encodeURIComponent(slug), { replace: true });
+          } else navigate('/article/' + slug);
         }, 1200);
       }
     } catch (err) {
@@ -168,6 +207,7 @@ const WritePage = () => {
             <p className="write-sub">Share your thoughts with readers across the world.</p>
           </div>
 
+          {isWriter && <StoryManager />}
           <div className="write-card">
             {errorMsg && (
               <div className="write-alert write-alert--error">
@@ -329,24 +369,29 @@ const WritePage = () => {
                 )}
               </div>
 
+              {isWriter && !waiting && <WriterChecks storageKey={storeKey} restore={restore}
+                saving={loading || submitted}
+                data={{ ...formData, slug: editSlug || draftSlug, content: mode === 'easy' ? blocksToHtml(blocks) : formData.content }} />}
               <div className="write-actions">
-                <Button
+                {!editSlug && <Button
                   type="button"
                   variant="outline"
+                  disabled={Boolean(waiting || submitted)}
                   loading={loading}
                   icon={<LuFileText />}
                   onClick={() => handleSubmit('draft')}
                 >
                   Save Draft
-                </Button>
+                </Button>}
                 <Button
                   type="button"
                   variant="primary"
+                  disabled={Boolean(waiting || submitted)}
                   loading={loading}
                   icon={<LuSend />}
                   onClick={() => handleSubmit('published')}
                 >
-                  {editId ? 'Update Article' : 'Publish Now'}
+                  {editSlug ? 'Update Article' : 'Publish Now'}
                 </Button>
               </div>
             </form>

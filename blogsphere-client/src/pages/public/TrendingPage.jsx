@@ -1,3 +1,5 @@
+import { articlePath } from '../../i18n/languages';
+import { storyText } from '../../i18n/StoryText';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LuTrendingUp, LuEye, LuCircleAlert } from 'react-icons/lu';
@@ -39,9 +41,9 @@ const TrendingPage = () => {
                   <CategoryIcon icon={article.category.icon} size={13} /> {article.category.name}
                 </Link>
                 <h2 className="trending-page__article-title">
-                  <Link to={`/article/${article.slug}`}>{article.title}</Link>
+                  <Link to={articlePath(article.slug)}>{storyText(article.title)}</Link>
                 </h2>
-                <p className="trending-page__excerpt line-clamp-2">{article.excerpt}</p>
+                <p className="trending-page__excerpt line-clamp-2">{storyText(article.excerpt)}</p>
                 <div className="trending-page__meta">
                   <Link to={`/writer/${article.author.username}`} className="trending-page__author">
                     <Avatar src={article.author.avatar} name={article.author.name} size="xs" />
@@ -59,7 +61,7 @@ const TrendingPage = () => {
                   )}
                 </div>
               </div>
-              <Link to={`/article/${article.slug}`} className="trending-page__cover" tabIndex={-1} aria-hidden="true">
+              <Link to={articlePath(article.slug)} className="trending-page__cover" tabIndex={-1} aria-hidden="true">
                 <CoverImage src={article.cover} width={400} height={300} loading="lazy" decoding="async" />
               </Link>
             </li>

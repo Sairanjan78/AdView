@@ -1,13 +1,6 @@
 // Shared by React, the build renderer and Cloudflare Pages.
 const recipes = require('../config/recipes.json');
-const sizes = require('../config/imageWidths.json');
-
-function imageSet(src) {
-  const name = /^https:\/\/blogspheremag\.com\/images\/(?:editorial|posts)\/([\w-]+\.webp)$/.exec(src || '')?.[1];
-  if (!name || !sizes[name]) return '';
-  const [small, full] = sizes[name];
-  return '/images/small/' + name + ' ' + small + 'w, ' + src + ' ' + full + 'w';
-}
+const { imageSet } = require('./imageSet');
 
 function responsiveBody(html) {
   return html.replace(/<img\b[^>]*>/gi, tag => {
@@ -45,3 +38,21 @@ function recipeGraph(a, url) {
   }];
 }
 module.exports = { signature, recipeGraph, recipeFor, imageSet, responsiveBody };
+
+// Keep evidence labels tied to the exact article reviewed. A source check
+// is editorial and must never be represented as a clinical review.
+const checks = require('../config/evidence.json');
+function evidenceFor(article) {
+  const review = checks[article.slug];
+  return review && review.version === signature(article.content || '') ? review : null;
+}
+function sourceMarkup(article, escape) {
+  const review = evidenceFor(article);
+  if (!review) return '';
+  return '<aside><h2>What the evidence shows</h2><p>' + escape(review.finding) +
+    '</p><a href="' + escape(review.url) + '">' + escape(review.source) +
+    '</a><p>Source checked on 31 December 2026 · Editorial check only</p>' +
+    '<a href="/editorial-policy#health">Our health standards</a> · <a href="/contact">Report an error</a></aside>';
+}
+module.exports.evidenceFor = evidenceFor;
+module.exports.sourceMarkup = sourceMarkup;

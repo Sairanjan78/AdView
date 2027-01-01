@@ -107,3 +107,7 @@
   .search-bar--hero { padding-left: 0.75rem; }
   .search-bar__submit-btn { padding-inline: 0.95rem; }
 }
+.search-bar:has(.story-suggestions) { position: relative; overflow: visible; }
+.story-suggestions { position: absolute; z-index: 100; top: calc(100% + .45rem); inset-inline: 0; min-width: min(17rem, 84vw); max-height: 45vh; overflow: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 10px 24px #15161716; color: var(--text-primary); list-style: none; padding: .3rem; }
+.story-suggestions li { padding: .7rem; border-radius: 8px; cursor: pointer; font-size: .94rem; text-align: start; line-height: 1.4; }
+.story-suggestions li:hover, .story-suggestions li[aria-selected=true] { background: var(--surface-sunken); color: var(--accent); }

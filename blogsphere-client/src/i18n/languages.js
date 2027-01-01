@@ -87,3 +87,7 @@ export function applyLanguageFont() {
   link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, '+')}:wght@400;600;700&display=swap`;
   document.head.appendChild(link);
 }
+
+export function articlePath(slug) {
+  return (locale === 'en' ? '' : '/' + locale) + '/article/' + slug;
+}

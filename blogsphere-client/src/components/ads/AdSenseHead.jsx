@@ -53,7 +53,7 @@ export function applyChoice(choice, allowedRegion) {
 // unknown locations, network failures and unrecognised replies as restricted.
 export default function AdSenseHead() {
   const { pathname } = useLocation();
-  const privateRoute = /^\/(write|login|register|forgot-password|reset-password|settings|studio)(\/|$)/.test(pathname);
+  const privateRoute = /^\/(write|login|register|forgot-password|reset-password|settings|studio|saved)(\/|$)/.test(pathname);
   const [choice, setChoice] = useState(savedChoice);
   const [open, setOpen] = useState(false);
   const [region, setRegion] = useState(null);
@@ -86,6 +86,7 @@ export default function AdSenseHead() {
 
   useEffect(() => {
     if (region === null) return;
+    if (privateRoute && window.bsmAdsAllowed) { window.location.reload(); return; }
     applyChoice(privateRoute ? empty : choice || empty, region);
   }, [choice, region, privateRoute]);
 
